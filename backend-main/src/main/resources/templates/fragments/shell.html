@@ -13,13 +13,19 @@
     <a class="nav" th:classappend="${active == 'social'} ? 'active'" th:href="@{/social}"><i class="bi bi-people"></i> Social</a><a class="nav" href="#"><i class="bi bi-chat-square-dots"></i> Mentors</a>
     <a class="nav" href="#"><i class="bi bi-trophy"></i> Progress</a>
     <a class="nav" th:classappend="${active == 'prayer'} ? 'active'" th:href="@{/prayer}"><i class="bi bi-moon-stars"></i> Prayer</a>
-    
+    <a class="nav" th:classappend="${active == 'notifications'} ? 'active'" th:href="@{/notifications}">
+        <i class="bi bi-bell"></i> Notifications
+        <span class="notif-badge" data-notif-badge hidden>0</span>
+    </a>
     <div class="side-card"><b>Keep going!</b><span>You're doing great.</span></div>
 </nav>
 <div class="sh-topbar" th:fragment="topbar">
     <div class="pill fire"><i class="bi bi-fire"></i> 12 days</div>
     <div class="pill">Level 4 - 840 XP</div>
-    <i class="bi bi-bell bell"></i>
+    <a class="bell-link" th:href="@{/notifications}" aria-label="Notifications">
+        <i class="bi bi-bell bell"></i>
+        <span class="notif-badge notif-badge-top" data-notif-badge hidden>0</span>
+    </a>
     <div class="avatar-wrap">
         <button class="avatar-btn" id="avatarBtn" type="button">
             <span class="avatar">M</span><i class="bi bi-chevron-down"></i>
