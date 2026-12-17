@@ -10,6 +10,7 @@ import com.betterme.goal.dto.GoalResponse;
 import com.betterme.goal.model.Goal;
 import com.betterme.goal.model.GoalStatus;
 import com.betterme.goal.repository.GoalRepository;
+import com.betterme.notification.service.NotificationService;
 import com.betterme.user.User;
 import com.betterme.user.UserRepository;
 
@@ -18,11 +19,14 @@ public class GoalService {
 
    private final GoalRepository goalRepository;
    private final UserRepository userRepository;
+   private final NotificationService notificationService;
 
    public GoalService(GoalRepository goalRepository,
-                     UserRepository userRepository) {
+                      UserRepository userRepository,
+                      NotificationService notificationService) {
       this.goalRepository = goalRepository;
       this.userRepository = userRepository;
+      this.notificationService = notificationService;
    }
 
    // Get all goals
@@ -90,6 +94,8 @@ public class GoalService {
                goalId, user.getId()
       ).orElseThrow(() -> new RuntimeException("Goal not found"));
 
+      int previousProgress = goal.getProgress() != null ? goal.getProgress() : 0;
+
       goal.setTitle(request.getTitle());
       goal.setDescription(request.getDescription());
       goal.setDeadline(request.getDeadline());
@@ -108,6 +114,14 @@ public class GoalService {
 
       Goal updatedGoal = goalRepository.save(goal);
 
+      if (previousProgress < 100 && Integer.valueOf(100).equals(updatedGoal.getProgress())) {
+         notificationService.createNotification(
+                  user,
+                  "GOAL",
+                  "You completed: " + updatedGoal.getTitle(),
+                  "/goals"
+         );
+      }
       return convertToResponse(updatedGoal);
    }
 
