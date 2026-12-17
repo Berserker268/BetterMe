@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${course.title} + ' - BetterMe'">Course - BetterMe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" th:href="@{/css/shell.css}">
+  <link rel="stylesheet" th:href="@{/css/builder.css}">
+</head>
+<body>
+
+<div class="app">
+  <nav th:replace="~{fragments/shell :: sidebar('courses')}"></nav>
+  <div class="page">
+    <div class="shell-top"><div th:replace="~{fragments/shell :: topbar}"></div></div>
+
+    <section class="hero">
+      <div class="hero-inner">
+        <a class="back-link" th:href="@{/courses}"><i class="bi bi-arrow-left"></i> All Courses</a>
+        <p class="eyebrow">Custom Course</p>
+        <h1 th:text="${course.title}">Course Title</h1>
+        <p class="hero-sub" th:if="${course.description != null and !#strings.isEmpty(course.description)}"
+           th:text="${course.description}"></p>
+        <div class="scoreboard">
+          <div class="score"><strong th:text="${course.completionPercent} + '%'">0%</strong><span>Course Progress</span></div>
+          <div class="score"><strong th:text="${#lists.size(course.modules)}">0</strong><span>Modules</span></div>
+          <div class="score"><strong th:text="${course.completedLessons} + '/' + ${course.totalLessons}">0/0</strong><span>Lessons Done</span></div>
+        </div>
+      </div>
+    </section>
+
+    <main class="layout">
+      <aside class="panel create-panel">
+        <h2>Add a Module</h2>
+        <form th:action="@{/courses/{id}/modules/add(id=${course.id})}" th:object="${moduleForm}" method="post">
+          <div class="field">
+            <label for="moduleTitle">Module Title</label>
+            <input id="moduleTitle" type="text" th:field="*{title}" maxlength="150"
+                   placeholder="e.g. Module 1: Fundamentals" required>
+            <p class="field-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></p>
+          </div>
+          <button type="submit" class="btn btn-primary btn-wide">Add Module</button>
+        </form>
+
+        <hr style="border: 0; border-top: 1px solid var(--line); margin: 20px 0;">
+        <form th:action="@{/courses/{id}/delete(id=${course.id})}" method="post"
+              onsubmit="return confirm('Delete this course, all modules, and all lessons?');">
+          <button type="submit" class="btn btn-danger btn-wide">Delete Course</button>
+        </form>
+      </aside>
+
+      <section>
+        <p class="alert-error" th:if="${errorMessage}" th:text="${errorMessage}"></p>
+
+        <div class="empty" th:if="${#lists.isEmpty(course.modules)}">
+          <h3>No modules yet</h3>
+          <p>Add your first module on the left, then add lessons inside it.</p>
+        </div>
+
+        <article class="builder-card" th:each="module, mStat : ${course.modules}"
+                 th:classappend="${module.completionPercent == 100 and module.totalLessons > 0} ? 'is-complete'">
+          <div class="card-head">
+            <span class="tag tag-status" th:text="'Module ' + ${mStat.count}">Module 1</span>
+            <form th:action="@{/courses/modules/{moduleId}/delete(moduleId=${module.id})}" method="post"
+                  onsubmit="return confirm('Delete this module and all its lessons?');">
+              <button type="submit" class="btn btn-danger btn-sm">Delete Module</button>
+            </form>
+          </div>
+
+          <h3 class="card-title" th:text="${module.title}">Module Title</h3>
+          <p class="meta">
+            Completed <strong th:text="${module.completedLessons}">0</strong> of <strong th:text="${module.totalLessons}">0</strong> lessons
+          </p>
+
+          <div class="progress-row">
+            <div class="pct-big"><strong th:text="${module.completionPercent}">0</strong><span>%</span></div>
+            <div class="track"><div class="fill" th:style="'width:' + ${module.completionPercent} + '%'"></div></div>
+          </div>
+
+          <p class="meta" th:if="${#lists.isEmpty(module.lessons)}">No lessons in this module yet. Add one below.</p>
+
+          <div class="lesson-row" th:each="lesson, lStat : ${module.lessons}"
+               th:classappend="${lesson.done} ? 'is-done'">
+            <div class="step-main">
+              <p class="step-title">
+                <span class="step-num" th:text="${lStat.count} + '.'">1.</span>
+                <span th:text="${lesson.title}">Lesson Title</span>
+              </p>
+              <a class="resource-link"
+                 th:if="${lesson.contentUrl != null and !#strings.isEmpty(lesson.contentUrl)}"
+                 th:href="${lesson.contentUrl}" target="_blank" rel="noopener noreferrer">
+                <i class="bi bi-play-circle"></i>
+                <span th:text="${lesson.contentUrl}">https://example.com</span>
+              </a>
+            </div>
+
+            <div class="btn-group">
+              <form th:action="@{/courses/lessons/{lessonId}/toggle(lessonId=${lesson.id})}" method="post">
+                <button type="submit" class="btn btn-sm"
+                        th:classappend="${lesson.done} ? 'btn-secondary' : 'btn-success'"
+                        th:text="${lesson.done ? 'Undo' : 'Done'}">Done</button>
+              </form>
+              <form th:action="@{/courses/lessons/{lessonId}/delete(lessonId=${lesson.id})}" method="post"
+                    onsubmit="return confirm('Delete this lesson?');">
+                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+              </form>
+            </div>
+          </div>
+
+          <form class="inline-add" th:action="@{/courses/modules/{moduleId}/lessons/add(moduleId=${module.id})}" method="post">
+            <input type="text" name="title" maxlength="150" placeholder="New lesson title..." required>
+            <input type="url" name="contentUrl" maxlength="500" placeholder="Content link (optional https://...)">
+            <button type="submit" class="btn btn-primary btn-sm">Add Lesson</button>
+          </form>
+        </article>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script th:src="@{/js/shell.js}"></script>
+</body>
+</html>

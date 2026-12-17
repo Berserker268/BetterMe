@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${roadmap.title} + ' - BetterMe'">Roadmap - BetterMe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" th:href="@{/css/shell.css}">
+  <link rel="stylesheet" th:href="@{/css/builder.css}">
+</head>
+<body>
+
+<div class="app">
+  <nav th:replace="~{fragments/shell :: sidebar('roadmaps')}"></nav>
+  <div class="page">
+    <div class="shell-top"><div th:replace="~{fragments/shell :: topbar}"></div></div>
+
+    <section class="hero">
+      <div class="hero-inner">
+        <a class="back-link" th:href="@{/roadmaps}"><i class="bi bi-arrow-left"></i> All Roadmaps</a>
+        <p class="eyebrow" th:if="${roadmap.goalTitle != null}" th:text="'Linked Goal: ' + ${roadmap.goalTitle}">Roadmap</p>
+        <h1 th:text="${roadmap.title}">Roadmap Title</h1>
+        <div class="scoreboard">
+          <div class="score"><strong th:text="${roadmap.completionPercent} + '%'">0%</strong><span>Complete</span></div>
+          <div class="score"><strong th:text="${roadmap.completedSteps} + '/' + ${roadmap.totalSteps}">0/0</strong><span>Steps Done</span></div>
+        </div>
+      </div>
+    </section>
+
+    <main class="layout">
+      <aside class="panel create-panel">
+        <h2>Add a Step</h2>
+        <form th:action="@{/roadmaps/{id}/steps/add(id=${roadmap.id})}" th:object="${stepForm}" method="post">
+          <div class="field">
+            <label for="stepTitle">Step Title</label>
+            <input id="stepTitle" type="text" th:field="*{title}" maxlength="150"
+                   placeholder="e.g. Learn JPA Relationships" required>
+            <p class="field-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></p>
+          </div>
+          <div class="field">
+            <label for="resourceUrl">Resource Link (Optional)</label>
+            <input id="resourceUrl" type="url" th:field="*{resourceUrl}" maxlength="500"
+                   placeholder="https://spring.io/guides">
+            <p class="field-error" th:if="${#fields.hasErrors('resourceUrl')}" th:errors="*{resourceUrl}"></p>
+          </div>
+          <button type="submit" class="btn btn-primary btn-wide">Add Step</button>
+        </form>
+
+        <hr style="border: 0; border-top: 1px solid var(--line); margin: 20px 0;">
+        <form th:action="@{/roadmaps/{id}/delete(id=${roadmap.id})}" method="post"
+              onsubmit="return confirm('Delete this entire roadmap?');">
+          <button type="submit" class="btn btn-danger btn-wide">Delete Roadmap</button>
+        </form>
+      </aside>
+
+      <section>
+        <p class="alert-error" th:if="${errorMessage}" th:text="${errorMessage}"></p>
+
+        <div class="builder-card" th:classappend="${roadmap.completionPercent == 100 and roadmap.totalSteps > 0} ? 'is-complete'">
+          <div class="progress-row">
+            <div class="pct-big"><strong th:text="${roadmap.completionPercent}">0</strong><span>%</span></div>
+            <div class="track"><div class="fill" th:style="'width:' + ${roadmap.completionPercent} + '%'"></div></div>
+          </div>
+
+          <div class="empty" th:if="${#lists.isEmpty(roadmap.steps)}">
+            <h3>No steps added yet</h3>
+            <p>Add your first step on the left to build this roadmap.</p>
+          </div>
+
+          <div class="step-row" th:each="step, stat : ${roadmap.steps}"
+               th:classappend="${step.done} ? 'is-done'">
+            <div class="step-main">
+              <p class="step-title">
+                <span class="step-num" th:text="'#' + ${stat.count}">#1</span>
+                <span th:text="${step.title}">Step Title</span>
+              </p>
+              <a class="resource-link"
+                 th:if="${step.resourceUrl != null and !#strings.isEmpty(step.resourceUrl)}"
+                 th:href="${step.resourceUrl}" target="_blank" rel="noopener noreferrer">
+                <i class="bi bi-link-45deg"></i>
+                <span th:text="${step.resourceUrl}">https://example.com</span>
+              </a>
+            </div>
+
+            <div class="btn-group">
+              <form th:action="@{/roadmaps/steps/{stepId}/toggle(stepId=${step.id})}" method="post">
+                <button type="submit" class="btn btn-sm"
+                        th:classappend="${step.done} ? 'btn-secondary' : 'btn-success'"
+                        th:text="${step.done ? 'Undo' : 'Done'}">Done</button>
+              </form>
+
+              <form th:action="@{/roadmaps/steps/{stepId}/move(stepId=${step.id})}" method="post"
+                    th:if="${!stat.first}">
+                <input type="hidden" name="dir" value="up">
+                <button type="submit" class="btn btn-secondary btn-sm" title="Move Up">
+                  <i class="bi bi-arrow-up"></i>
+                </button>
+              </form>
+
+              <form th:action="@{/roadmaps/steps/{stepId}/move(stepId=${step.id})}" method="post"
+                    th:if="${!stat.last}">
+                <input type="hidden" name="dir" value="down">
+                <button type="submit" class="btn btn-secondary btn-sm" title="Move Down">
+                  <i class="bi bi-arrow-down"></i>
+                </button>
+              </form>
+
+              <form th:action="@{/roadmaps/steps/{stepId}/delete(stepId=${step.id})}" method="post"
+                    onsubmit="return confirm('Delete this step?');">
+                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+              </form>
+            </div>
+
+            <details class="edit">
+              <summary>Edit step</summary>
+              <form th:action="@{/roadmaps/steps/{stepId}/edit(stepId=${step.id})}" method="post">
+                <div class="field">
+                  <label>Title</label>
+                  <input type="text" name="title" th:value="${step.title}" maxlength="150" required>
+                </div>
+                <div class="field">
+                  <label>Resource Link (Optional)</label>
+                  <input type="url" name="resourceUrl" th:value="${step.resourceUrl}" maxlength="500"
+                         placeholder="https://...">
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm">Save Step</button>
+              </form>
+            </details>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script th:src="@{/js/shell.js}"></script>
+</body>
+</html>
