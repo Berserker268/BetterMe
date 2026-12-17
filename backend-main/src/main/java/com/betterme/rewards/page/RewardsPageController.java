@@ -1,0 +1,13 @@
+package com.betterme.rewards.page;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
+
+@Controller
+public class RewardsPageController {
+
+    @GetMapping("/rewards")
+    public String page() {
+        return "rewards";
+    }
+}
