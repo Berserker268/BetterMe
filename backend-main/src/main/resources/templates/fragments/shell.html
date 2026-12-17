@@ -20,7 +20,7 @@
     </a>
     <div class="side-card"><b>Keep going!</b><span>You're doing great.</span></div>
 </nav>
-<div class="sh-topbar" th:fragment="topbar">
+<div class="sh-topbar" th:fragment="topbar" th:with="shellProfile=${@profileService.shell()}">
     <div class="pill fire"><i class="bi bi-fire"></i> 12 days</div>
     <div class="pill">Level 4 - 840 XP</div>
     <a class="bell-link" th:href="@{/notifications}" aria-label="Notifications">
@@ -28,10 +28,11 @@
         <span class="notif-badge notif-badge-top" data-notif-badge hidden>0</span>
     </a>
     <div class="avatar-wrap">
-        <button class="avatar-btn" id="avatarBtn" type="button">
-            <span class="avatar">M</span><i class="bi bi-chevron-down"></i>
+        <button class="avatar-btn" id="avatarBtn" type="button" aria-label="Account menu" aria-expanded="false">
+            <span class="avatar"><img th:if="${shellProfile.photoUrl != null}" th:src="${shellProfile.photoUrl}" alt=""><span th:unless="${shellProfile.photoUrl != null}" th:text="${shellProfile.initials}">M</span></span><i class="bi bi-chevron-down"></i>
         </button>
         <div class="menu" id="avatarMenu">
+            <a th:href="@{/profile}"><i class="bi bi-person-circle"></i> Profile</a>
             <form th:action="@{/logout}" method="post">
                 <button type="submit"><i class="bi bi-box-arrow-right"></i> Log out</button>
             </form>

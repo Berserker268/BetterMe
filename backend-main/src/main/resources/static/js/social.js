@@ -4,7 +4,7 @@
   const main = $('social-main');
   const csrf = document.querySelector('meta[name="csrf-token"]').content;
   const csrfHeader = document.querySelector('meta[name="csrf-header"]').content;
-  const me = { id: Number(main.dataset.userId), name: main.dataset.userName };
+  const me = { id: Number(main.dataset.userId), name: main.dataset.userName, photoUrl: main.dataset.userPhoto };
   document.addEventListener('click', event => {
     document.querySelectorAll('.social-comment-menu[open]').forEach(menu => {
       if (!menu.contains(event.target)) menu.open = false;
@@ -31,6 +31,12 @@
     const node = el('span', 'social-avatar', initials(person.name));
     node.dataset.tone = String(person.id % 4);
     node.setAttribute('aria-hidden', 'true');
+    if (person.photoUrl) {
+      const image = el('img', 'social-avatar-photo');
+      image.alt = ''; image.src = person.photoUrl;
+      image.addEventListener('error', () => { node.textContent = initials(person.name); }, { once: true });
+      node.replaceChildren(image);
+    }
     return node;
   }
   function initials(name) { return name.trim().split(/\s+/).slice(0, 2).map(part => Array.from(part)[0] || '').join('').toUpperCase(); }
@@ -381,6 +387,11 @@
     actions.append(like, commentButton);
     card.append(actions, error, thread);
     card.refreshPost = next => {
+      if (post.author.photoUrl !== next.author.photoUrl || post.author.name !== next.author.name) {
+        head.querySelector('.social-avatar').replaceWith(avatar(next.author));
+        author.querySelector('.social-post-name').textContent = next.author.name;
+        post.author = next.author;
+      }
       post.likes = next.likes;
       post.liked = next.liked;
       post.comments = next.comments;

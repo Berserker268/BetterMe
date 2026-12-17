@@ -23,10 +23,15 @@
   }
   function icon(name) { const element = node('i', `bi bi-${name}`); element.setAttribute('aria-hidden', 'true'); return element; }
   function initials(name) { return name.trim().split(/\s+/).slice(0, 2).map(part => Array.from(part)[0] || '').join('').toUpperCase(); }
-  function avatar(name, group, online) {
+  function avatar(name, group, online, photoUrl) {
     const element = node('span', 'chat-avatar', group ? '' : initials(name));
     element.classList.toggle('is-group', Boolean(group)); element.classList.toggle('is-online', Boolean(online));
     if (group) element.append(icon('people-fill'));
+    else if (photoUrl) {
+      const image = node('img'); image.src = photoUrl; image.alt = '';
+      image.addEventListener('error', () => { element.textContent = initials(name); }, { once: true });
+      element.replaceChildren(image);
+    }
     element.setAttribute('aria-hidden', 'true');
     return element;
   }
@@ -96,7 +101,7 @@
     const tail = node('span', 'chat-row-tail');
     tail.append(node('span', 'chat-row-time', displayDate(conversation.updatedAt, true)));
     if (conversation.unread) tail.append(node('span', 'chat-count', conversation.unread > 99 ? '99+' : String(conversation.unread)));
-    row.append(avatar(conversation.name, conversation.groupChat, conversation.online), content, tail);
+    row.append(avatar(conversation.name, conversation.groupChat, conversation.online, conversation.photoUrl), content, tail);
     row.addEventListener('click', () => openConversation(conversation.id));
     return row;
   }
@@ -104,7 +109,7 @@
     const row = node('button', 'chat-row'); row.type = 'button';
     const content = node('span', 'chat-row-content');
     content.append(node('span', 'chat-row-name', friend.name), node('span', 'chat-row-preview', friend.online ? 'Online' : 'Send a message'));
-    row.append(avatar(friend.name, false, friend.online), content);
+    row.append(avatar(friend.name, false, friend.online, friend.photoUrl), content);
     row.addEventListener('click', async () => {
       row.disabled = true; error();
       try {
@@ -349,7 +354,7 @@
           if (checkbox.checked) selected.set(person.id, person); else selected.delete(person.id);
           renderSelected();
         });
-        row.append(avatar(person.name, false, person.online), info, checkbox); $('chat-group-friends').append(row);
+        row.append(avatar(person.name, false, person.online, person.photoUrl), info, checkbox); $('chat-group-friends').append(row);
       });
       if (!$('chat-group-friends').children.length) state($('chat-group-friends'), 'No friends found. Accept friend requests on Social first.');
       groupPage = page; $('chat-group-more').hidden = !result.hasMore;

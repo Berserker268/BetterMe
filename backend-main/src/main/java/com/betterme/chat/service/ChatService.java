@@ -28,14 +28,16 @@ public class ChatService {
     private final PresenceService presence;
     private final EntityManager entityManager;
     private final ApplicationEventPublisher events;
+    private final com.betterme.profile.service.ProfileService profiles;
 
     public ChatService(UserRepository users, FriendshipRepository friends, ChatFriendRepository friendSearch,
                        ChatConversationRepository conversations, ChatMemberRepository members,
                        ChatMessageRepository messages, PresenceService presence, EntityManager entityManager,
-                       ApplicationEventPublisher events) {
+                       ApplicationEventPublisher events, com.betterme.profile.service.ProfileService profiles) {
         this.users = users; this.friends = friends; this.friendSearch = friendSearch;
         this.conversations = conversations; this.members = members; this.messages = messages;
         this.presence = presence; this.entityManager = entityManager; this.events = events;
+        this.profiles = profiles;
     }
 
     public Long viewerId(String email) { return user(email).getId(); }
@@ -174,14 +176,14 @@ public class ChatService {
                 c.getLastSender() == null ? null : c.getLastSender().getFullName(),
                 c.getLastSender() == null ? null : c.getLastSender().getId(), c.getUpdatedAt(),
                 messages.unread(c.getId(), member.getUser().getId(), member.getLastReadMessageId()),
-                other != null && online.contains(other.getEmail()));
+                other != null && online.contains(other.getEmail()), other == null ? null : profiles.photoUrlFor(other.getId()));
     }
 
     private Message message(ChatMessage m) {
         return new Message(m.getId(), m.getConversation().getId(), m.getSender().getId(),
                 m.getSender().getFullName(), m.getText(), m.getCreatedAt(), m.getClientId());
     }
-    private Person person(User user, Set<String> online) { return new Person(user.getId(), user.getFullName(), online.contains(user.getEmail())); }
+    private Person person(User user, Set<String> online) { return new Person(user.getId(), user.getFullName(), online.contains(user.getEmail()), profiles.photoUrlFor(user.getId())); }
     private void requireFriend(Long a, Long b) {
         if (friends.findByLowUserIdAndHighUserId(Math.min(a, b), Math.max(a, b)).filter(f -> f.isAccepted()).isEmpty())
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You can only start a chat with an accepted friend.");
