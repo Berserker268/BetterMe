@@ -4,8 +4,14 @@ if (btn && menu) {
   btn.addEventListener("click", function (e) {
     e.stopPropagation();
     menu.classList.toggle("open");
+    btn.setAttribute("aria-expanded", String(menu.classList.contains("open")));
   });
-  document.addEventListener("click", function () { menu.classList.remove("open"); });
+  document.addEventListener("click", function () { menu.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); });
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && menu.classList.contains("open")) {
+      menu.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); btn.focus();
+    }
+  });
 }
 
 // Keep presence fresh on authenticated pages that use the shared top bar.

@@ -41,11 +41,13 @@ public class SocialService {
     private final HiddenPostRepository hiddenPosts;
     private final EntityManager entityManager;
     private final PresenceService presence;
+    private final com.betterme.profile.service.ProfileService profiles;
 
     public SocialService(UserRepository users, FriendshipRepository friendships, SocialPostRepository posts,
                          SocialPhotoRepository photos, SocialLikeRepository likes,
                          SocialCommentRepository comments, CommentLikeRepository commentLikes,
-                         HiddenPostRepository hiddenPosts, EntityManager entityManager, PresenceService presence) {
+                         HiddenPostRepository hiddenPosts, EntityManager entityManager, PresenceService presence,
+                         com.betterme.profile.service.ProfileService profiles) {
         this.users = users;
         this.friendships = friendships;
         this.posts = posts;
@@ -56,6 +58,7 @@ public class SocialService {
         this.hiddenPosts = hiddenPosts;
         this.entityManager = entityManager;
         this.presence = presence;
+        this.profiles = profiles;
     }
 
     public Person me(String email) { return person(user(email)); }
@@ -71,7 +74,7 @@ public class SocialService {
                     String state = relationship == null ? "NONE" : relationship.isAccepted() ? "FRIENDS"
                             : relationship.getRequester().getId().equals(viewer.getId()) ? "SENT" : "INCOMING";
                     return new SearchPerson(other.getId(), other.getFullName(), state,
-                            relationship == null ? null : relationship.getId());
+                            relationship == null ? null : relationship.getId(), profiles.photoUrlFor(other.getId()));
                 }));
     }
 
@@ -81,7 +84,7 @@ public class SocialService {
         return PageView.of(friendships.friends(viewer.getId(), paging(page, 20))
                 .map(f -> {
                     User friend = f.getLowUser().getId().equals(viewer.getId()) ? f.getHighUser() : f.getLowUser();
-                    return new Friend(friend.getId(), friend.getFullName(), online.contains(friend.getEmail()));
+                    return new Friend(friend.getId(), friend.getFullName(), online.contains(friend.getEmail()), profiles.photoUrlFor(friend.getId()));
                 }));
     }
 
@@ -316,7 +319,7 @@ public class SocialService {
     }
 
     private User user(String email) { return users.findByEmail(email).orElseThrow(this::missing); }
-    private Person person(User user) { return new Person(user.getId(), user.getFullName()); }
+    private Person person(User user) { return new Person(user.getId(), user.getFullName(), profiles.photoUrlFor(user.getId())); }
     private String cleanText(String text, int max, String emptyMessage) {
         String value = text == null ? "" : text.strip();
         if (value.isBlank()) throw bad(emptyMessage);
