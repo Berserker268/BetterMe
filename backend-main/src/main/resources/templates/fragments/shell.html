@@ -7,6 +7,7 @@
     <a class="nav" th:classappend="${active == 'home'} ? 'active'" th:href="@{/home}"><i class="bi bi-house-door"></i> Home</a>
     <a class="nav" th:classappend="${active == 'goals'} ? 'active'" th:href="@{/goals}"><i class="bi bi-bullseye"></i> Goals</a>
     <a class="nav" th:classappend="${active == 'journal'} ? 'active'" th:href="@{/journal}"><i class="bi bi-journal-text"></i> Journal</a>
+    <a class="nav" th:classappend="${active == 'fitness'} ? 'active'" th:href="@{/fitness}"><i class="bi bi-heart-pulse"></i> Fitness</a>
     <a class="nav" th:classappend="${active == 'roadmaps'} ? 'active'" th:href="@{/roadmaps}"><i class="bi bi-signpost-split"></i> Roadmaps</a>
     <a class="nav" th:classappend="${active == 'courses'} ? 'active'" th:href="@{/courses}"><i class="bi bi-book"></i> Courses</a>
     <a class="nav" href="#"><i class="bi bi-clock"></i> Focus</a>
@@ -14,6 +15,7 @@
     <a class="nav" th:classappend="${active == 'social'} ? 'active'" th:href="@{/social}"><i class="bi bi-people"></i> Social</a><a class="nav" href="#"><i class="bi bi-chat-square-dots"></i> Mentors</a>
     <a class="nav" href="#"><i class="bi bi-trophy"></i> Progress</a>
     <a class="nav" th:classappend="${active == 'prayer'} ? 'active'" th:href="@{/prayer}"><i class="bi bi-moon-stars"></i> Prayer</a>
+    <a class="nav" th:classappend="${active == 'analytics'} ? 'active'" th:href="@{/analytics}"><i class="bi bi-graph-up-arrow"></i> Analytics</a>
     <a class="nav" th:classappend="${active == 'notifications'} ? 'active'" th:href="@{/notifications}">
         <i class="bi bi-bell"></i> Notifications
         <span class="notif-badge" data-notif-badge hidden>0</span>
