@@ -54,7 +54,67 @@ i.bi { line-height: 1; }
 .menu { display: none; position: absolute; top: 3.2rem; right: 0; min-width: 10rem; z-index: 10;
   background: #141B1F; border: 1px solid var(--sh-line); border-radius: 0.9rem; padding: 0.4rem; }
 .menu.open { display: block; }
-.menu button { width: 100%; display: flex; align-items: center; gap: 0.6rem; background: none;
+.menu button, .menu a { width: 100%; display: flex; align-items: center; gap: 0.6rem; background: none;
   border: none; color: var(--sh-text); padding: 0.65rem 0.8rem; border-radius: 0.6rem;
   cursor: pointer; font-size: 1rem; }
-.menu button:hover { background: #2A221E; }
+.menu button:hover, .menu a:hover { background: #2A221E; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.social-avatar img, .chat-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+/* Notification badges and live SSE toast */
+.notif-badge {
+  margin-left: auto;
+  min-width: 1.35rem;
+  height: 1.35rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: var(--sh-orange);
+  color: #141210;
+  font-size: 0.75rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.notif-badge[hidden] { display: none; }
+
+.bell-link { position: relative; display: inline-flex; align-items: center; }
+.notif-badge-top {
+  position: absolute;
+  top: -0.35rem;
+  right: -0.25rem;
+  margin-left: 0;
+  min-width: 1.15rem;
+  height: 1.15rem;
+  font-size: 0.68rem;
+}
+
+.notif-toast-stack {
+  position: fixed;
+  right: 1.4rem;
+  bottom: 1.4rem;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  max-width: 22rem;
+}
+.notif-toast {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.85rem 1rem;
+  border-radius: 0.85rem;
+  background: #172126;
+  border: 1px solid var(--sh-orange);
+  color: var(--sh-text);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  font-family: var(--sh-sans);
+  text-decoration: none;
+}
+.notif-toast-type {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--sh-orange);
+}
+.notif-toast-msg { font-size: 0.9rem; line-height: 1.35; }

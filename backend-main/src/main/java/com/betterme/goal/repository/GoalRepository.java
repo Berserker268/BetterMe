@@ -6,12 +6,17 @@ import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import com.betterme.goal.model.Goal;
 import com.betterme.goal.model.GoalStatus;
 
 @Repository
 public interface GoalRepository extends JpaRepository<Goal, Long> {
+   long countByUserId(Long userId);
+   long countByUserIdAndStatus(Long userId, GoalStatus status);
+   Page<Goal> findByUserIdOrderByCreatedAtDesc(Long userId, Pageable pageable);
 
    List<Goal> findByUserId(Long userId);
 

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" th:content="${_csrf.token}">
+  <meta name="csrf-header" th:content="${_csrf.headerName}">
+  <title>My Profile - BetterMe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" th:href="@{/css/shell.css(v=profile-1)}">
+  <link rel="stylesheet" th:href="@{/css/profile.css(v=1)}">
+</head>
+<body class="profile-body">
+<div class="app profile-app">
+  <nav th:replace="~{fragments/shell :: sidebar('profile')}"></nav>
+  <main class="profile-main">
+    <div class="profile-topbar"><div th:replace="~{fragments/shell :: topbar}"></div></div>
+    <div class="profile-content">
+      <header class="profile-header">
+        <div class="profile-avatar-wrap">
+          <button type="button" class="profile-avatar" id="profile-avatar-button" aria-label="Change profile picture" title="Change profile picture">
+            <img id="profile-photo" data-profile-photo th:attr="src=${profile.photoUrl}" th:hidden="${profile.photoUrl == null}" alt="Your profile picture">
+            <span class="profile-initials" data-profile-initials th:hidden="${profile.photoUrl != null}" th:text="${profile.initials}">MR</span>
+            <span class="profile-avatar-edit" aria-hidden="true"><i class="bi bi-pencil-fill"></i></span>
+          </button>
+          <input id="profile-photo-input" type="file" accept="image/jpeg,image/png" class="profile-sr-only" aria-label="Upload profile picture">
+        </div>
+        <div class="profile-identity">
+          <p class="profile-eyebrow">Your journey</p>
+          <h1 id="profile-name" th:text="${profile.name}">Your name</h1>
+          <p class="profile-bio" id="profile-bio" th:text="${#strings.isEmpty(profile.bio) ? 'Be a little better than yesterday.' : profile.bio}">Be a little better than yesterday.</p>
+          <span class="profile-member-label"><i class="bi bi-person-check" aria-hidden="true"></i> BetterMe member</span>
+        </div>
+        <button type="button" id="profile-edit-toggle" class="profile-outline" aria-expanded="false" aria-controls="profile-edit-form"><i class="bi bi-pencil" aria-hidden="true"></i> Edit profile</button>
+      </header>
+
+      <p id="profile-feedback" class="profile-feedback" role="status" hidden></p>
+      <p id="profile-error" class="profile-error" role="alert" hidden></p>
+      <form id="profile-edit-form" class="profile-edit-form profile-card" hidden>
+        <label for="profile-name-input">Name</label>
+        <input id="profile-name-input" name="name" minlength="2" maxlength="100" th:value="${profile.name}" required>
+        <label for="profile-bio-input">A little about you</label>
+        <textarea id="profile-bio-input" name="bio" rows="2" maxlength="160" placeholder="What keeps you going?" th:text="${profile.bio}"></textarea>
+        <span class="profile-input-hint">Up to 160 characters. Make it yours.</span>
+        <div class="profile-edit-actions"><button type="submit" class="profile-primary" id="profile-save">Save changes</button><button type="button" id="profile-edit-cancel" class="profile-outline">Cancel</button></div>
+      </form>
+
+      <div class="profile-columns">
+        <div class="profile-primary-column">
+          <section aria-labelledby="profile-statistics-title">
+            <h2 id="profile-statistics-title">Statistics</h2>
+            <div class="profile-stats">
+              <article class="profile-stat"><i class="bi bi-fire" aria-hidden="true"></i><div><strong th:text="${profile.streak}">0</strong><span>Activity streak</span></div></article>
+              <article class="profile-stat"><i class="bi bi-bullseye" aria-hidden="true"></i><div><strong th:text="${profile.completedGoals}">0</strong><span>Goals completed</span></div></article>
+              <article class="profile-stat"><i class="bi bi-journal-text" aria-hidden="true"></i><div><strong th:text="${profile.journalEntries}">0</strong><span>Reflections written</span></div></article>
+              <article class="profile-stat"><i class="bi bi-people" aria-hidden="true"></i><div><strong th:text="${profile.friendsCount}">0</strong><span>Friends in your circle</span></div></article>
+            </div>
+          </section>
+
+          <section class="profile-card profile-week-card" aria-labelledby="profile-week-title">
+            <div class="profile-section-head"><h2 id="profile-week-title">Keep showing up</h2><span>Last 7 days</span></div>
+            <div class="profile-week">
+              <div class="profile-day" th:each="day : ${profile.week}" th:classappend="${day.today} ? 'is-today'" th:title="${day.date + (day.active ? ' — Activity logged' : ' — No activity logged')}">
+                <span th:text="${day.label}">M</span>
+                <span class="profile-day-circle" th:classappend="${day.active} ? 'is-active'"><i class="bi" th:classappend="${day.active} ? 'bi-check-lg' : 'bi-dash'" aria-hidden="true"></i></span>
+                <span class="profile-sr-only" th:text="${day.active ? 'Activity logged' : 'No activity logged'}"></span>
+              </div>
+            </div>
+            <p class="profile-help">A reflection or prayer check-in counts as an active day. Keep yesterday going, or start fresh today.</p>
+          </section>
+
+          <section class="profile-card" aria-labelledby="profile-goals-title">
+            <div class="profile-section-head"><h2 id="profile-goals-title">Your goals</h2><a th:href="@{/goals}">View all <i class="bi bi-arrow-right" aria-hidden="true"></i></a></div>
+            <div class="profile-empty" th:if="${#lists.isEmpty(profile.goals)}"><i class="bi bi-flag" aria-hidden="true"></i><h3>Every journey starts somewhere</h3><p>Set your first goal and give yourself something to grow toward.</p><a class="profile-outline" th:href="@{/goals}">Set a goal</a></div>
+            <article class="profile-goal" th:each="goal : ${profile.goals}">
+              <div class="profile-goal-head"><h3 th:text="${goal.title}">Goal title</h3><span th:text="|${goal.progress}%|">0%</span></div>
+              <div class="profile-progress" role="progressbar" th:aria-label="${goal.title}" aria-valuemin="0" aria-valuemax="100" th:aria-valuenow="${goal.progress}"><span th:style="|width: ${goal.progress}%|"></span></div>
+              <p><span th:text="${goal.status == 'COMPLETED' ? 'Completed' : (goal.status == 'IN_PROGRESS' ? 'In progress' : 'Getting started')}">Getting started</span><span th:if="${goal.deadline != null}" th:text="| · Due ${#temporals.format(goal.deadline, 'MMM d')}|"></span></p>
+            </article>
+          </section>
+
+        </div>
+
+        <aside class="profile-secondary-column">
+          <section class="profile-card profile-character" aria-labelledby="profile-character-title">
+            <p class="profile-eyebrow">Character card</p>
+            <div class="profile-character-portrait"><img data-profile-photo th:attr="src=${profile.photoUrl}" th:hidden="${profile.photoUrl == null}" alt=""><span data-profile-initials th:hidden="${profile.photoUrl != null}" th:text="${profile.initials}">MR</span><span class="profile-character-star" aria-hidden="true"><i class="bi bi-stars"></i></span></div>
+            <h2 id="profile-character-title" th:text="${profile.characterTitle}">A new chapter</h2>
+            <p class="profile-character-summary" th:text="${profile.characterSummary}">Your story starts with one small step.</p>
+            <div class="profile-consistency-head"><span>Consistency</span><strong th:text="|${profile.consistency}%|">0%</strong></div>
+            <div class="profile-progress" role="progressbar" aria-label="Activity consistency over the last 30 days" aria-valuemin="0" aria-valuemax="100" th:aria-valuenow="${profile.consistency}"><span th:style="|width: ${profile.consistency}%|"></span></div>
+            <p class="profile-help" th:text="|${profile.activeDays} active days in the last 30|">0 active days in the last 30</p>
+            <div class="profile-character-facts"><div><i class="bi bi-journal-text" aria-hidden="true"></i><span>Reflection days</span><strong th:text="${profile.reflectionDays}">0</strong></div><div><i class="bi bi-moon-stars" aria-hidden="true"></i><span>Prayer days</span><strong th:text="${profile.prayerDays}">0</strong></div></div>
+            <p class="profile-character-foot">Small steps shape your story.</p>
+          </section>
+
+          <section class="profile-card" aria-labelledby="profile-circle-title">
+            <div class="profile-section-head"><h2 id="profile-circle-title">Your circle</h2><span th:text="${profile.friendsCount}">0</span></div>
+            <p class="profile-help" th:if="${#lists.isEmpty(profile.friends)}">A little encouragement goes a long way. Find your people on Social.</p>
+            <div class="profile-friend" th:each="friend : ${profile.friends}"><span class="profile-friend-avatar"><img th:if="${friend.photoUrl != null}" th:src="${friend.photoUrl}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit"><span th:unless="${friend.photoUrl != null}" th:text="${friend.initials}">MR</span></span><span th:text="${friend.name}">Friend name</span></div>
+            <a class="profile-circle-link" th:href="@{/social}">Go to Social <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </main>
+</div>
+<script th:src="@{/js/shell.js(v=profile-1)}"></script>
+<script th:src="@{/js/profile.js(v=1)}"></script>
+</body>
+</html>

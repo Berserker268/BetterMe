@@ -10,6 +10,7 @@ import com.betterme.goal.dto.GoalResponse;
 import com.betterme.goal.model.Goal;
 import com.betterme.goal.model.GoalStatus;
 import com.betterme.goal.repository.GoalRepository;
+import com.betterme.notification.service.NotificationService;
 import com.betterme.user.User;
 import com.betterme.user.UserRepository;
 
@@ -19,13 +20,17 @@ public class GoalService {
    private final GoalRepository goalRepository;
    private final UserRepository userRepository;
    private final XpService xpService;
+   private final NotificationService notificationService;
 
-public GoalService(GoalRepository goalRepository, UserRepository userRepository, XpService xpService) {
-
-    this.goalRepository = goalRepository;
-    this.userRepository = userRepository;
-    this.xpService = xpService;
-}
+   public GoalService(GoalRepository goalRepository,
+                      UserRepository userRepository,
+                      NotificationService notificationService,
+                      XpService xpService) {
+      this.goalRepository = goalRepository;
+      this.userRepository = userRepository;
+      this.notificationService = notificationService;
+      this.xpService = xpService;
+   }
    // Get all goals
    public List<GoalResponse> getAllGoals(String email) {
       User user = getUser(email);
@@ -92,6 +97,8 @@ public GoalService(GoalRepository goalRepository, UserRepository userRepository,
       ).orElseThrow(() -> new RuntimeException("Goal not found"));
       boolean wasCompleted = goal.getStatus() == GoalStatus.COMPLETED;
 
+      int previousProgress = goal.getProgress() != null ? goal.getProgress() : 0;
+
       goal.setTitle(request.getTitle());
       goal.setDescription(request.getDescription());
       goal.setDeadline(request.getDeadline());
@@ -120,6 +127,14 @@ public GoalService(GoalRepository goalRepository, UserRepository userRepository,
     );
 }
 
+      if (previousProgress < 100 && Integer.valueOf(100).equals(updatedGoal.getProgress())) {
+         notificationService.createNotification(
+                  user,
+                  "GOAL",
+                  "You completed: " + updatedGoal.getTitle(),
+                  "/goals"
+         );
+      }
       return convertToResponse(updatedGoal);
    }
 

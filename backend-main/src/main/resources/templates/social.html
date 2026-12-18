@@ -17,7 +17,7 @@
 <body class="social-body">
 <div class="app social-app">
   <nav th:replace="~{fragments/shell :: sidebar('social')}"></nav>
-  <main class="social-main" id="social-main" th:data-user-name="${socialMe.name}" th:data-user-id="${socialMe.id}">
+  <main class="social-main" id="social-main" th:data-user-name="${socialMe.name}" th:data-user-id="${socialMe.id}" th:data-user-photo="${socialMe.photoUrl}">
     <div class="social-topbar"><div th:replace="~{fragments/shell :: topbar}"></div></div>
     <header class="social-heading">
       <div><p class="social-eyebrow">Shared milestones</p><h1>Social</h1></div>
