@@ -1,0 +1,206 @@
+
+:root {
+    --reward-bg: #07111F;
+    --reward-surface: #0F2038;
+    --reward-ink: #EAF2FF;
+    --reward-muted: #9DB0C8;
+    --reward-line: #22385A;
+    --reward-orange: #FF8247;
+    --reward-blue: #4DA3FF;
+    --reward-gold: #FFC93C;
+    --reward-danger: #FF8A80;
+    --reward-shadow: 0 6px 18px rgba(0, 0, 0, .35);
+    --reward-heading: 'Anton', 'Impact', 'Arial Narrow', sans-serif;
+    --reward-body: 'Barlow', 'Segoe UI', system-ui, sans-serif;
+}
+
+.rewards-page {
+    min-height: 100vh;
+    padding: 24px;
+    background-color: var(--reward-bg);
+    background-image: repeating-linear-gradient(
+        115deg,
+        transparent 0 22px,
+        rgba(30, 136, 229, .05) 22px 24px
+    );
+    color: var(--reward-ink);
+    font-family: var(--reward-body);
+}
+
+.rewards-page h1,
+.rewards-page h2,
+.rewards-page h3 {
+    font-family: var(--reward-heading);
+    font-weight: 400;
+    text-transform: uppercase;
+}
+
+.rewards-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.rewards-eyebrow {
+    color: var(--reward-orange);
+    font-size: .85rem;
+    font-weight: 700;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+}
+
+.rewards-header h1 {
+    margin: 4px 0;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+}
+
+.rewards-subtitle {
+    color: var(--reward-muted);
+    margin: 0;
+}
+
+.rewards-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.reward-card {
+    padding: 20px;
+    background: var(--reward-surface);
+    border: 1px solid var(--reward-line);
+    border-radius: 10px;
+    box-shadow: var(--reward-shadow);
+}
+
+.reward-card h2,
+.reward-card h3 {
+    margin-top: 0;
+}
+
+.reward-value {
+    display: block;
+    font-family: var(--reward-heading);
+    font-size: 2.5rem;
+    line-height: 1.2;
+}
+
+.reward-label {
+    color: var(--reward-muted);
+    font-size: .8rem;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+
+.reward-accent {
+    color: var(--reward-orange);
+}
+
+.reward-blue {
+    color: var(--reward-blue);
+}
+
+.reward-gold {
+    color: var(--reward-gold);
+}
+
+.reward-progress-track {
+    height: 12px;
+    overflow: hidden;
+    background: var(--reward-line);
+    border-radius: 999px;
+}
+
+.reward-progress-fill {
+    height: 100%;
+    width: 0;
+    background: linear-gradient(
+        90deg,
+        var(--reward-blue),
+        var(--reward-orange)
+    );
+    border-radius: 999px;
+    transition: width .5s ease;
+}
+
+.reward-section {
+    margin-bottom: 24px;
+}
+
+.reward-section-title {
+    margin: 0 0 14px;
+    font-size: 1.5rem;
+}
+
+.reward-empty {
+    padding: 28px;
+    text-align: center;
+    color: var(--reward-muted);
+    background: var(--reward-surface);
+    border: 1px dashed var(--reward-line);
+    border-radius: 10px;
+}
+
+.reward-btn {
+    padding: 10px 16px;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    background: var(--reward-orange);
+    color: #0B1F3A;
+    font: 700 .85rem var(--reward-body);
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.reward-btn:hover {
+    filter: brightness(1.08);
+}
+
+.reward-btn:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+.reward-input {
+    width: 100%;
+    padding: 10px 12px;
+    color: var(--reward-ink);
+    background: var(--reward-bg);
+    border: 1px solid var(--reward-line);
+    border-radius: 8px;
+    font: inherit;
+}
+
+.reward-input:focus {
+    outline: 2px solid var(--reward-blue);
+    outline-offset: 1px;
+}
+
+.reward-muted {
+    color: var(--reward-muted);
+}
+
+@media (max-width: 900px) {
+    .rewards-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .rewards-page {
+        padding: 16px;
+    }
+
+    .rewards-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .rewards-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}

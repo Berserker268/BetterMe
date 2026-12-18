@@ -1,8 +1,8 @@
 
 package com.betterme.goal.service;
-
+import com.betterme.rewards.service.XpService;
 import java.util.List;
-
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 
 import com.betterme.goal.dto.GoalRequest;
@@ -19,16 +19,18 @@ public class GoalService {
 
    private final GoalRepository goalRepository;
    private final UserRepository userRepository;
+   private final XpService xpService;
    private final NotificationService notificationService;
 
    public GoalService(GoalRepository goalRepository,
                       UserRepository userRepository,
-                      NotificationService notificationService) {
+                      NotificationService notificationService,
+                      XpService xpService) {
       this.goalRepository = goalRepository;
       this.userRepository = userRepository;
       this.notificationService = notificationService;
+      this.xpService = xpService;
    }
-
    // Get all goals
    public List<GoalResponse> getAllGoals(String email) {
       User user = getUser(email);
@@ -83,7 +85,7 @@ public class GoalService {
 
       return convertToResponse(savedGoal);
    }
-
+@Transactional
    // Update goal
    public GoalResponse updateGoal(
          Long goalId, GoalRequest request, String email) {
@@ -93,6 +95,7 @@ public class GoalService {
       Goal goal = goalRepository.findByIdAndUserId(
                goalId, user.getId()
       ).orElseThrow(() -> new RuntimeException("Goal not found"));
+      boolean wasCompleted = goal.getStatus() == GoalStatus.COMPLETED;
 
       int previousProgress = goal.getProgress() != null ? goal.getProgress() : 0;
 
@@ -113,6 +116,16 @@ public class GoalService {
       }
 
       Goal updatedGoal = goalRepository.save(goal);
+      if (!wasCompleted &&
+        updatedGoal.getStatus() == GoalStatus.COMPLETED) {
+
+    xpService.awardXp(
+            email,
+            "GOAL_COMPLETED",
+            "GOAL_" + updatedGoal.getId(),
+            25
+    );
+}
 
       if (previousProgress < 100 && Integer.valueOf(100).equals(updatedGoal.getProgress())) {
          notificationService.createNotification(

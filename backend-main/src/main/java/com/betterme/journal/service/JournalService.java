@@ -1,5 +1,5 @@
 package com.betterme.journal.service;
-
+import com.betterme.rewards.service.XpService;
 import com.betterme.journal.dto.JournalEntryForm;
 import com.betterme.journal.model.JournalEntry;
 import com.betterme.journal.repository.JournalEntryRepository;
@@ -30,18 +30,23 @@ public class JournalService {
 
     private final JournalEntryRepository journalEntryRepository;
     private final UserRepository userRepository;
+    private final XpService xpService;
 
-    public JournalService(JournalEntryRepository journalEntryRepository,
-                          UserRepository userRepository) {
-        this.journalEntryRepository = journalEntryRepository;
-        this.userRepository = userRepository;
-    }
+   public JournalService(
+        JournalEntryRepository journalEntryRepository,
+        UserRepository userRepository,
+        XpService xpService) {
+
+    this.journalEntryRepository = journalEntryRepository;
+    this.userRepository = userRepository;
+    this.xpService = xpService;
+}
 
     public Optional<JournalEntry> getEntry(String email, LocalDate date) {
         User user = getUser(email);
         return journalEntryRepository.findByUserIdAndEntryDate(user.getId(), date);
     }
-
+    @Transactional
     public JournalEntry saveTodayEntry(String email, JournalEntryForm form) {
         User user = getUser(email);
         LocalDate today = LocalDate.now();
@@ -51,9 +56,14 @@ public class JournalService {
             throw new IllegalArgumentException("Reflection text is required");
         }
 
-        JournalEntry entry = journalEntryRepository
-                .findByUserIdAndEntryDate(user.getId(), today)
-                .orElseGet(JournalEntry::new);
+       Optional<JournalEntry> existingEntry =
+        journalEntryRepository.findByUserIdAndEntryDate(
+                user.getId(), today
+        );
+
+boolean isNewEntry = existingEntry.isEmpty();
+
+JournalEntry entry = existingEntry.orElseGet(JournalEntry::new);
 
         entry.setUser(user);
         entry.setEntryDate(today);
@@ -62,7 +72,18 @@ public class JournalService {
         entry.setMood(resolveMood(form.getMood()));
         entry.setPrivateNote(form.isPrivateNote());
 
-        return journalEntryRepository.save(entry);
+       JournalEntry savedEntry = journalEntryRepository.save(entry);
+
+if (isNewEntry) {
+    xpService.awardXp(
+            email,
+            "JOURNAL_ENTRY",
+            "JOURNAL_" + savedEntry.getId(),
+            15
+    );
+}
+
+return savedEntry;
     }
 
     public Page<JournalEntry> getHistory(String email, LocalDate date, int page) {
