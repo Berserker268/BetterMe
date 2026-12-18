@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" th:content="${_csrf.token}">
+  <meta name="csrf-header" th:content="${_csrf.headerName}">
+  <title>Analytics - BetterMe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" th:href="@{/css/shell.css}">
+  <link rel="stylesheet" th:href="@{/css/analytics.css}">
+</head>
+<body class="an-body">
+<div class="app an-app">
+  <nav th:replace="~{fragments/shell :: sidebar('analytics')}"></nav>
+  <main class="an-main">
+    <div class="an-topbar"><div th:replace="~{fragments/shell :: topbar}"></div></div>
+
+    <header class="an-heading">
+      <p class="an-eyebrow">Your numbers</p>
+      <h1>Analytics</h1>
+      <p id="anWeekLabel" class="an-sub">Loading your week...</p>
+    </header>
+
+    <p id="anNotice" class="an-notice" role="status" hidden></p>
+
+    <section id="anCards" class="an-cards" aria-label="This week compared with last week">
+      <p class="an-state">Loading...</p>
+    </section>
+
+    <section class="an-controls" aria-label="Chart options">
+      <div id="anPills" class="an-pills" role="group" aria-label="Choose what to chart"></div>
+      <label class="an-range">Trend range
+        <select id="anRange">
+          <option value="14">Last 14 days</option>
+          <option value="30" selected>Last 30 days</option>
+          <option value="90">Last 90 days</option>
+        </select>
+      </label>
+    </section>
+
+    <div class="an-grid">
+      <section class="an-card" aria-labelledby="anWeekTitle">
+        <h2 id="anWeekTitle">This week vs last week</h2>
+        <div class="an-chart"><canvas id="chWeek" role="img" aria-label="Bar chart comparing this week with last week"></canvas></div>
+        <details class="an-details">
+          <summary>View the numbers</summary>
+          <table class="an-table"><thead><tr><th>Day</th><th>Last week</th><th>This week</th></tr></thead><tbody id="anWeekRows"></tbody></table>
+        </details>
+      </section>
+
+      <section class="an-card" aria-labelledby="anTrendTitle">
+        <h2 id="anTrendTitle">Trend</h2>
+        <div class="an-chart"><canvas id="chTrend" role="img" aria-label="Chart of daily values with a 7-day average"></canvas></div>
+        <p class="an-hint">Bars are each day; the line is the 7-day average.</p>
+      </section>
+
+      <section class="an-card" aria-labelledby="anChangeTitle">
+        <h2 id="anChangeTitle">Change vs same days last week</h2>
+        <div class="an-chart" id="anChangeBox"><canvas id="chChange" role="img" aria-label="Percent change for each area compared with the same days last week"></canvas></div>
+        <p id="anChangeState" class="an-state" hidden></p>
+        <p class="an-hint">Goal progress is shown in points on its own card, because it isn't a running total.</p>
+      </section>
+
+      <section class="an-card" aria-labelledby="anGoalsTitle">
+        <h2 id="anGoalsTitle">Progress across goals</h2>
+        <div id="anGoalChips" class="an-chips"></div>
+        <div class="an-chart" id="anGoalsBox"><canvas id="chGoals" role="img" aria-label="Bar chart of progress for each goal"></canvas></div>
+        <p id="anGoalsState" class="an-state" hidden></p>
+      </section>
+    </div>
+
+    <section class="an-card an-report" aria-labelledby="anReportTitle">
+      <h2 id="anReportTitle">Weekly report by email</h2>
+      <p class="an-hint">A short summary of your last finished week, compared with the week before it. It goes to the email on your account.</p>
+      <label class="an-switch">
+        <input type="checkbox" id="rpEnabled">
+        <span>Email me a weekly report</span>
+      </label>
+      <p id="rpSchedule" class="an-hint"></p>
+      <p id="rpStatus" class="an-hint"></p>
+      <p id="rpWarn" class="an-warn" hidden></p>
+      <div class="an-buttons">
+        <button type="button" id="rpPreview" class="an-secondary">Preview</button>
+        <button type="button" id="rpSend" class="an-primary">Send last week's report now</button>
+      </div>
+      <div id="rpPreviewBox" class="an-preview" hidden>
+        <p id="rpSubject" class="an-subject"></p>
+        <iframe id="rpFrame" title="Weekly report preview" sandbox=""></iframe>
+      </div>
+    </section>
+  </main>
+</div>
+<script th:src="@{/js/shell.js}"></script>
+<script th:src="@{/js/vendor/chart.umd.js}"></script>
+<script th:src="@{/js/analytics.js}"></script>
+</body>
+</html>
