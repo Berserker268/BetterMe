@@ -8,6 +8,8 @@ import java.time.LocalDate;
 import java.util.List;
 
 public interface WorkoutRepository extends JpaRepository<Workout, Long> {
+    boolean existsByUserIdAndPerformedOn(Long userId, LocalDate date);
+    List<Workout> findTop3ByUserIdOrderByCreatedAtDescIdDesc(Long userId);
     Page<Workout> findByUserIdOrderByPerformedOnDescIdDesc(Long userId, Pageable pageable);
 
     @Query("select w from Workout w where w.user.id = :userId and w.performedOn between :from and :to")

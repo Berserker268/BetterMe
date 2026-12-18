@@ -18,6 +18,13 @@ import java.util.stream.Collectors;
 @Service
 public class XpService {
 
+    @Transactional(readOnly = true)
+    public UserProgressResponse shellProgress() {
+        String email = org.springframework.security.core.context.SecurityContextHolder
+                .getContext().getAuthentication().getName();
+        return getUserProgress(email);
+    }
+
     private final UserProgressRepository userProgressRepository;
     private final XpTransactionRepository xpTransactionRepository;
     private final UserRepository userRepository;
@@ -174,10 +181,13 @@ public UserProgressResponse getUserProgress(String email) {
                 return newProgress;
             });
 
+   LocalDate lastCheckIn = progress.getLastCheckInDate();
+   int activeStreak = lastCheckIn != null && !lastCheckIn.isBefore(LocalDate.now().minusDays(1))
+           ? progress.getCurrentStreak() : 0;
    return new UserProgressResponse(
         progress.getTotalXp(),
         progress.getLevel(),
-        progress.getCurrentStreak(),
+        activeStreak,
         progress.getLongestStreak(),
         progress.getLastCheckInDate()
 );

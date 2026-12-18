@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link rel="stylesheet" th:href="@{/css/shell.css}">
-  <link rel="stylesheet" th:href="@{/css/fitness.css}">
+  <link rel="stylesheet" th:href="@{/css/fitness.css(v=distinct-2)}">
 </head>
 <body class="fit-body">
 <div class="app fit-app">
@@ -19,37 +19,36 @@
   <main class="fit-main" id="fit-main">
     <div class="fit-topbar"><div th:replace="~{fragments/shell :: topbar}"></div></div>
 
-    <header class="fit-heading">
-      <p class="fit-eyebrow">Move more</p>
-      <h1>Fitness</h1>
-    </header>
+    <header class="fit-heading fit-console-heading"><div><p class="fit-eyebrow">Your training space</p><h1>Fitness</h1><p class="fit-hero-sub">A little movement. A better day.</p></div><button type="button" class="fit-secondary" data-fit-shortcut="log"><i class="bi bi-plus-lg" aria-hidden="true"></i> Log a workout</button></header>
 
     <div class="fit-tabs" role="tablist" aria-label="Fitness sections">
-      <button type="button" class="fit-tab is-active" role="tab" aria-selected="true" data-tab="today"><i class="bi bi-sun"></i> Today</button>
-      <button type="button" class="fit-tab" role="tab" aria-selected="false" data-tab="exercises"><i class="bi bi-search"></i> Exercises</button>
-      <button type="button" class="fit-tab" role="tab" aria-selected="false" data-tab="routines"><i class="bi bi-list-check"></i> Routines</button>
-      <button type="button" class="fit-tab" role="tab" aria-selected="false" data-tab="log"><i class="bi bi-journal-check"></i> Log</button>
+      <button type="button" class="fit-tab is-active" role="tab" aria-selected="true" id="fit-tab-today" aria-controls="tab-today" tabindex="0" data-tab="today"><i class="bi bi-sun"></i> Today</button>
+      <button type="button" class="fit-tab" role="tab" aria-selected="false" id="fit-tab-exercises" aria-controls="tab-exercises" tabindex="-1" data-tab="exercises"><i class="bi bi-search"></i> Exercises</button>
+      <button type="button" class="fit-tab" role="tab" aria-selected="false" id="fit-tab-routines" aria-controls="tab-routines" tabindex="-1" data-tab="routines"><i class="bi bi-list-check"></i> Routines</button>
+      <button type="button" class="fit-tab" role="tab" aria-selected="false" id="fit-tab-log" aria-controls="tab-log" tabindex="-1" data-tab="log"><i class="bi bi-journal-check"></i> Log</button>
     </div>
 
     <p id="fitNotice" class="fit-notice" role="status" hidden></p>
 
     <!-- ===== TODAY ===== -->
-    <section class="fit-panel" id="tab-today" role="tabpanel">
+    <section class="fit-panel" id="tab-today" role="tabpanel" aria-labelledby="fit-tab-today">
       <div class="fit-columns">
-        <section class="fit-card" aria-labelledby="wxTitle">
-          <h2 id="wxTitle">Indoor or outdoor?</h2>
+        <section class="fit-card fit-weather-card" aria-labelledby="wxTitle">
+          <div class="fit-weather-scene"><img th:src="@{/images/goals-hero.jpg}" alt=""><span>Find your training ground</span></div>
+          <div class="fit-section-title"><i class="bi bi-cloud-sun" aria-hidden="true"></i><div><h2 id="wxTitle">Find your setting</h2><p>Check the weather before you head out.</p></div></div>
           <form id="wxForm" class="fit-inline" autocomplete="off">
             <label class="fit-sr-only" for="wxCity">City</label>
             <input id="wxCity" maxlength="80" placeholder="City" th:value="${fitnessDefaults.city()}">
             <button type="submit" class="fit-primary">Check</button>
-            <button type="button" id="wxLocate" class="fit-secondary" title="Use my device location"><i class="bi bi-geo-alt"></i></button>
+            <button type="button" id="wxLocate" class="fit-secondary" title="Use my device location" aria-label="Use my device location"><i class="bi bi-geo-alt"></i></button>
           </form>
           <div id="wxBody" class="fit-weather"><p class="fit-state">Checking the weather...</p></div>
           <p class="fit-hint">Weather by Open-Meteo. Your location is only used for this check and is never saved.</p>
         </section>
 
-        <section class="fit-card" aria-labelledby="tmTitle">
-          <h2 id="tmTitle">Workout timer</h2>
+        <section class="fit-card fit-timer-card" aria-labelledby="tmTitle">
+          <span class="fit-console-label">Session timer</span>
+          <div class="fit-section-title"><i class="bi bi-stopwatch" aria-hidden="true"></i><div><h2 id="tmTitle">Time to move</h2><p>Your session, your pace.</p></div></div>
           <div class="fit-timer-modes">
             <label class="fit-sr-only" for="tmMode">Timer type</label>
             <select id="tmMode">
@@ -95,8 +94,9 @@
     </section>
 
     <!-- ===== EXERCISES (wger) ===== -->
-    <section class="fit-panel" id="tab-exercises" role="tabpanel" hidden>
+    <section class="fit-panel" id="tab-exercises" role="tabpanel" aria-labelledby="fit-tab-exercises" hidden>
       <section class="fit-card">
+        <div class="fit-section-title"><i class="bi bi-search" aria-hidden="true"></i><div><h2>Find your next exercise</h2><p>Browse by movement, muscle group or equipment.</p></div></div>
         <form id="exForm" class="fit-filters" autocomplete="off">
           <label>Search <input id="exQuery" maxlength="60" placeholder="e.g. squat"></label>
           <label>Muscle group <select id="exCategory"><option value="">All</option></select></label>
@@ -115,10 +115,10 @@
     </section>
 
     <!-- ===== ROUTINES ===== -->
-    <section class="fit-panel" id="tab-routines" role="tabpanel" hidden>
+    <section class="fit-panel" id="tab-routines" role="tabpanel" aria-labelledby="fit-tab-routines" hidden>
       <div class="fit-columns">
         <section class="fit-card" aria-labelledby="rbTitle">
-          <h2 id="rbTitle">Build a routine</h2>
+          <div class="fit-section-title"><i class="bi bi-list-check" aria-hidden="true"></i><div><h2 id="rbTitle">Build a routine</h2><p>A few movements you can keep coming back to.</p></div></div>
           <div class="fit-starters">
             <p class="fit-hint">Start from a wger-based template, then adjust it:</p>
             <div id="starterList" class="fit-chips"></div>
@@ -143,10 +143,10 @@
     </section>
 
     <!-- ===== LOG ===== -->
-    <section class="fit-panel" id="tab-log" role="tabpanel" hidden>
+    <section class="fit-panel" id="tab-log" role="tabpanel" aria-labelledby="fit-tab-log" hidden>
       <div class="fit-columns">
         <section class="fit-card" aria-labelledby="lgTitle">
-          <h2 id="lgTitle">Log a workout</h2>
+          <div class="fit-section-title"><i class="bi bi-journal-check" aria-hidden="true"></i><div><h2 id="lgTitle">Log a workout</h2><p>Every session deserves a place in your story.</p></div></div>
           <form id="lgForm" autocomplete="off">
             <label class="fit-field">Title
               <input id="lgTitle2" maxlength="80" placeholder="e.g. Morning run" required>
@@ -191,6 +191,6 @@
   </main>
 </div>
 <script th:src="@{/js/shell.js}"></script>
-<script th:src="@{/js/fitness.js}"></script>
+<script th:src="@{/js/fitness.js(v=training-1)}"></script>
 </body>
 </html>

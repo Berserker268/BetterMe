@@ -13,6 +13,7 @@ import java.util.Optional;
 
 @Repository
 public interface JournalEntryRepository extends JpaRepository<JournalEntry, Long> {
+    boolean existsByUserIdAndEntryDate(Long userId, LocalDate entryDate);
     long countByUserId(Long userId);
 
     @Query("select j.entryDate from JournalEntry j where j.user.id = :userId and j.entryDate between :from and :to")

@@ -36,6 +36,8 @@ public class PasswordResetService {
 
     @Value("${app.base-url}")
     private String baseUrl;
+    @Value("${app.mail.from:}")
+    private String mailFrom;
 
     public PasswordResetService(UserRepository userRepository,
                                 PasswordResetTokenRepository tokenRepository,
@@ -77,6 +79,7 @@ public class PasswordResetService {
 
         try {
             SimpleMailMessage msg = new SimpleMailMessage();
+            msg.setFrom("BetterMe <" + mailFrom + ">");
             msg.setTo(user.getEmail());
             msg.setSubject("Reset your BetterMe password");
             msg.setText("Hi " + user.getFullName() + ",\n\n"
@@ -85,7 +88,7 @@ public class PasswordResetService {
                     + "If you did not ask for this, you can ignore this email.");
             mailSender.send(msg);
         } catch (Exception e) {
-            log.warn("Could not send email ({}). Dev reset link: {}", e.getMessage(), link);
+            log.warn("Could not send password-reset email: {}", e.getMessage());
         }
     }
 

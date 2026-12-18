@@ -1,6 +1,8 @@
 (() => {
   'use strict';
   const $ = (id) => document.getElementById(id);
+  if (!$('anCards')) return;
+  const chartDetails = $('profile-chart-details');
   const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
   const csrfHeader = document.querySelector('meta[name="csrf-header"]')?.content;
   const tz = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { return ''; } })();
@@ -29,7 +31,6 @@
     if (options.method && options.method !== 'GET' && csrfToken && csrfHeader) headers[csrfHeader] = csrfToken;
     const res = await fetch(path, { credentials: 'same-origin', ...options, headers });
     if (res.redirected || !(res.headers.get('content-type') || '').includes('json')) {
-      window.location.reload();
       throw new Error('Please sign in again.');
     }
     const body = await res.json();
@@ -54,10 +55,12 @@
     Chart.defaults.borderColor = '#3a3534';
     Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
     Chart.defaults.font.size = 12;
+    Chart.defaults.animation = false;
     return true;
   }
 
   function mount(id, config) {
+    if (!window.Chart) return;
     if (state.charts[id]) state.charts[id].destroy();
     state.charts[id] = new Chart($(id), config);
   }
@@ -77,7 +80,7 @@
   function renderCards(o) {
     const box = $('anCards');
     box.replaceChildren();
-    for (const c of o.cards) {
+    for (const c of o.cards.filter(c => c.connected)) {
       const card = el('button', 'an-kpi' + (c.connected ? '' : ' is-off') + (c.key === state.metric ? ' is-selected' : ''));
       card.type = 'button';
       card.style.setProperty('--kpi', COLORS[c.key]);
@@ -110,6 +113,14 @@
       }
       box.append(card);
     }
+    const unavailable = o.cards.filter(c => !c.connected);
+    if (!o.cards.some(c => c.connected)) box.append(el('p', 'an-state', 'Your weekly summary will appear as you start logging activity.'));
+    if (unavailable.length) {
+      const details = el('details', 'an-unconnected');
+      details.append(el('summary', null, 'Other activity (' + unavailable.length + ')'));
+      unavailable.forEach(c => details.append(el('p', 'an-hint', c.label + ': ' + (c.note || 'Not connected yet.'))));
+      box.append(details);
+    }
   }
 
   function renderPills(o) {
@@ -131,8 +142,15 @@
     state.metric = key;
     renderCards(state.overview);
     renderPills(state.overview);
-    renderWeekChart();
-    renderTrendChart();
+    if (chartDetails && !chartDetails.open) chartDetails.open = true;
+    else renderCharts();
+  }
+
+  function renderCharts() {
+    if (!state.overview || !window.Chart) return;
+    if (state.metric) { renderWeekChart(); renderTrendChart(); }
+    renderChangeChart();
+    renderGoals();
   }
 
   // ---------- charts ----------
@@ -265,19 +283,25 @@
       (o.weekComplete ? 'full week' : 'day ' + days + ' of 7') + '. Compared with the same days last week.';
     renderCards(o);
     renderPills(o);
-    if (state.metric) { renderWeekChart(); renderTrendChart(); }
-    renderChangeChart();
-    renderGoals();
+    if (!chartDetails || chartDetails.open) renderCharts();
   }
 
+  let overviewRequest = 0;
   async function loadOverview() {
+    const request = ++overviewRequest;
+    if ($('anRetry')) $('anRetry').hidden = true;
     try {
       const p = new URLSearchParams({ range: String(state.range) });
       if (tz) p.set('tz', tz);
-      state.overview = await api('/analytics/api/overview?' + p);
+      const overview = await api('/analytics/api/overview?' + p);
+      if (request !== overviewRequest) return;
+      state.overview = overview;
       renderAll();
     } catch (e) {
+      if (request !== overviewRequest) return;
       $('anCards').replaceChildren(el('p', 'an-warn', e.message));
+      $('anWeekLabel').textContent = 'Your profile is ready. The weekly summary could not be loaded.';
+      if ($('anRetry')) $('anRetry').hidden = false;
     }
   }
 
@@ -294,7 +318,11 @@
       warn.textContent = p.mailConfigured ? '' : 'Email isn\'t set up on this server yet, so reports can\'t be sent. You can still preview the report.';
       $('rpSend').disabled = !p.mailConfigured;
       $('rpEnabled').disabled = !p.mailConfigured && !p.enabled;
-    } catch (e) { notice(e.message, true); }
+    } catch (e) {
+      prefsLoaded = false;
+      $('rpWarn').textContent = e.message + ' Close and reopen this section to try again.';
+      $('rpWarn').hidden = false;
+    }
   }
 
   async function togglePrefs() {
@@ -304,7 +332,7 @@
     try {
       await api('/analytics/api/report', { method: 'PUT', body: JSON.stringify({ enabled: wanted, tz }) });
       notice(wanted ? 'Weekly report switched on.' : 'Weekly report switched off.');
-    } catch (e) { box.checked = !wanted; notice(e.message, true); }
+    } catch (e) { box.checked = !wanted; $('rpStatus').textContent = e.message; }
     finally { box.disabled = false; loadPrefs(); }
   }
 
@@ -316,7 +344,7 @@
       $('rpSubject').textContent = 'Subject: ' + r.subject;
       $('rpFrame').srcdoc = r.html;   // sandboxed iframe: no scripts can run inside it
       $('rpPreviewBox').hidden = false;
-    } catch (e) { notice(e.message, true); }
+    } catch (e) { $('rpStatus').textContent = e.message; }
     finally { button.disabled = false; }
   }
 
@@ -325,8 +353,8 @@
     button.disabled = true;
     try {
       const r = await api('/analytics/api/report/send', { method: 'POST', body: JSON.stringify({ tz }) });
-      notice(r.message);
-    } catch (e) { notice(e.message, true); }
+      $('rpStatus').textContent = r.message;
+    } catch (e) { $('rpStatus').textContent = e.message; }
     finally { button.disabled = false; }
   }
 
@@ -336,10 +364,17 @@
   $('rpPreview').addEventListener('click', previewReport);
   $('rpSend').addEventListener('click', sendReport);
 
-  if (!themeCharts()) {
-    $('anCards').replaceChildren(el('p', 'an-warn', 'The chart library didn\'t load. Refresh the page and try again.'));
-  } else {
-    loadOverview();
-  }
-  loadPrefs();
+  const chartsReady = themeCharts();
+  if (!chartsReady) notice('Charts are unavailable right now. Your weekly totals and email options still work.', true);
+  if (chartDetails) chartDetails.addEventListener('toggle', () => {
+    if (chartDetails.open) renderCharts();
+  });
+  if ($('anRetry')) $('anRetry').addEventListener('click', loadOverview);
+  let prefsLoaded = false;
+  const reportDetails = $('profile-report-details');
+  if (reportDetails) reportDetails.addEventListener('toggle', () => {
+    if (reportDetails.open && !prefsLoaded) { prefsLoaded = true; loadPrefs(); }
+  });
+  else loadPrefs();
+  loadOverview();
 })();

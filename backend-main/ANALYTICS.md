@@ -1,6 +1,6 @@
 # Analytics & Weekly Report
 
-Open `/analytics` from the sidebar. It uses the shared shell and the same dark cards as the Social, Prayer and Fitness pages.
+Open **Profile** from the top-right account menu. The weekly overview appears under the profile cards; **Explore your progress** expands the detailed charts, and **Weekly email report** expands the email settings, preview and send controls. `/analytics` redirects to `/profile#insights` for older links. There is no separate Analytics sidebar item.
 
 Java classes live under `com.betterme.analytics`: `controller` (page, JSON API, API errors), `service`
 (`AnalyticsService`, `GoalSnapshotService`, `ReportPrefsService`, `WeeklyReportMailer`, `WeeklyReportScheduler`, the metric sources,
@@ -80,7 +80,7 @@ A metric that isn't connected shows "Not connected yet" and nothing breaks. Two 
 
 | Route | Purpose |
 | --- | --- |
-| `GET /analytics` | the page |
+| `GET /analytics` | redirects to the Profile insights section |
 | `GET /analytics/api/overview?range=14\|30\|90&tz=` | cards, week-vs-week series, trends, goals (also saves today's goal snapshot) |
 | `GET/PUT /analytics/api/report` | read or change the weekly-email setting (`{enabled, tz}`) |
 | `GET /analytics/api/report/preview` | the email as `{subject, text, html}` |

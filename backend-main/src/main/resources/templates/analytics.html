@@ -1,37 +1,14 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="csrf-token" th:content="${_csrf.token}">
-  <meta name="csrf-header" th:content="${_csrf.headerName}">
-  <title>Analytics - BetterMe</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <link rel="stylesheet" th:href="@{/css/shell.css}">
-  <link rel="stylesheet" th:href="@{/css/analytics.css}">
-</head>
-<body class="an-body">
-<div class="app an-app">
-  <nav th:replace="~{fragments/shell :: sidebar('analytics')}"></nav>
-  <main class="an-main">
-    <div class="an-topbar"><div th:replace="~{fragments/shell :: topbar}"></div></div>
-
-    <header class="an-heading">
-      <p class="an-eyebrow">Your numbers</p>
-      <h1>Analytics</h1>
-      <p id="anWeekLabel" class="an-sub">Loading your week...</p>
-    </header>
-
+<html lang="en" xmlns:th="http://www.thymeleaf.org"><body>
+<section th:fragment="insights" id="insights" class="profile-analytics an-main" aria-labelledby="profile-insights-title">
+  <header class="profile-insights-heading"><div><p class="profile-eyebrow">A little perspective</p><h2 id="profile-insights-title">Your week at a glance</h2><p id="anWeekLabel" class="an-sub">Loading your week...</p></div><button type="button" id="anRetry" class="an-secondary" hidden>Try again</button></header>
     <p id="anNotice" class="an-notice" role="status" hidden></p>
 
     <section id="anCards" class="an-cards" aria-label="This week compared with last week">
       <p class="an-state">Loading...</p>
     </section>
 
-    <section class="an-controls" aria-label="Chart options">
+<details id="profile-chart-details" class="profile-insights-details"><summary><span>Explore your progress<small>Weekly comparisons, trends and all your goals</small></span><i class="bi bi-chevron-down" aria-hidden="true"></i></summary><div class="profile-insights-content">    <section class="an-controls" aria-label="Chart options">
       <div id="anPills" class="an-pills" role="group" aria-label="Choose what to chart"></div>
       <label class="an-range">Trend range
         <select id="anRange">
@@ -73,29 +50,24 @@
       </section>
     </div>
 
-    <section class="an-card an-report" aria-labelledby="anReportTitle">
+</div></details>
+<details id="profile-report-details" class="profile-insights-details"><summary><span>Weekly email report<small>Get a recap, preview it or send one now</small></span><i class="bi bi-chevron-down" aria-hidden="true"></i></summary><div class="profile-insights-content">    <section class="an-card an-report" aria-labelledby="anReportTitle">
       <h2 id="anReportTitle">Weekly report by email</h2>
       <p class="an-hint">A short summary of your last finished week, compared with the week before it. It goes to the email on your account.</p>
       <label class="an-switch">
-        <input type="checkbox" id="rpEnabled">
+        <input type="checkbox" id="rpEnabled" disabled>
         <span>Email me a weekly report</span>
       </label>
       <p id="rpSchedule" class="an-hint"></p>
-      <p id="rpStatus" class="an-hint"></p>
-      <p id="rpWarn" class="an-warn" hidden></p>
+      <p id="rpStatus" class="an-hint" role="status"></p>
+      <p id="rpWarn" class="an-warn" role="alert" hidden></p>
       <div class="an-buttons">
         <button type="button" id="rpPreview" class="an-secondary">Preview</button>
-        <button type="button" id="rpSend" class="an-primary">Send last week's report now</button>
+        <button type="button" id="rpSend" class="an-primary" disabled>Send last week's report now</button>
       </div>
       <div id="rpPreviewBox" class="an-preview" hidden>
         <p id="rpSubject" class="an-subject"></p>
         <iframe id="rpFrame" title="Weekly report preview" sandbox=""></iframe>
       </div>
     </section>
-  </main>
-</div>
-<script th:src="@{/js/shell.js}"></script>
-<script th:src="@{/js/vendor/chart.umd.js}"></script>
-<script th:src="@{/js/analytics.js}"></script>
-</body>
-</html>
+</div></details></section></body></html>

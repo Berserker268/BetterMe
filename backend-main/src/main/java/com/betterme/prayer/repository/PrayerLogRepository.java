@@ -6,6 +6,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 public interface PrayerLogRepository extends JpaRepository<PrayerLog, Long> {
+    List<PrayerLog> findTop3ByUserIdOrderByPrayedAtDescIdDesc(Long userId);
     @Query("select distinct l.prayerDate from PrayerLog l where l.user.id = :userId and l.prayerDate between :from and :to")
     List<LocalDate> activityDates(Long userId, LocalDate from, LocalDate to);
     boolean existsByUserIdAndPrayerDateAndPrayerName(Long userId, LocalDate date, String prayerName);

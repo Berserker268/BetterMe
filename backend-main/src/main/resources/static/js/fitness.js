@@ -56,6 +56,7 @@
       const on = b.dataset.tab === name;
       b.classList.toggle('is-active', on);
       b.setAttribute('aria-selected', String(on));
+      b.tabIndex = on ? 0 : -1;
     }
     for (const p of document.querySelectorAll('.fit-panel')) p.hidden = p.id !== 'tab-' + name;
     if (loadedTabs[name]) return;
@@ -591,7 +592,27 @@
   }
 
   // ====================================================== wiring
-  for (const b of document.querySelectorAll('.fit-tab')) b.addEventListener('click', () => showTab(b.dataset.tab));
+  const tabButtons = Array.from(document.querySelectorAll('.fit-tab'));
+  for (const b of tabButtons) {
+    b.addEventListener('click', () => showTab(b.dataset.tab));
+    b.addEventListener('keydown', event => {
+      const index = tabButtons.indexOf(b);
+      let next;
+      if (event.key === 'ArrowRight') next = (index + 1) % tabButtons.length;
+      else if (event.key === 'ArrowLeft') next = (index + tabButtons.length - 1) % tabButtons.length;
+      else if (event.key === 'Home') next = 0;
+      else if (event.key === 'End') next = tabButtons.length - 1;
+      else return;
+      event.preventDefault();
+      showTab(tabButtons[next].dataset.tab); tabButtons[next].focus();
+    });
+  }
+  document.querySelectorAll('[data-fit-shortcut]').forEach(button => {
+    button.addEventListener('click', () => {
+      const name = button.dataset.fitShortcut;
+      showTab(name); document.getElementById('fit-tab-' + name)?.focus();
+    });
+  });
 
   $('wxForm').addEventListener('submit', (ev) => { ev.preventDefault(); loadWeather(null); });
   $('wxLocate').addEventListener('click', () => {

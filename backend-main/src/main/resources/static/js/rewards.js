@@ -34,6 +34,7 @@ async function fetchRewardData(endpoint) {
 async function loadProgress() {
     try {
         const progress = await fetchRewardData("/api/rewards/me");
+        document.dispatchEvent(new CustomEvent('betterme:rewards-updated', { detail: progress }));
 
         document.getElementById("totalXp").textContent =
             progress.totalXp;
@@ -84,6 +85,8 @@ if (progress.lastCheckInDate === today) {
 
         document.getElementById("levelProgressBar").style.width =
             `${percentage}%`;
+        document.getElementById("levelProgressPercent").textContent = `${Math.round(percentage)}%`;
+        document.getElementById("levelProgressTrack").setAttribute('aria-valuenow', String(Math.round(percentage)));
 
     } catch (error) {
         console.error("Progress loading error:", error);
@@ -114,7 +117,10 @@ async function loadBadges() {
 
             const icon = document.createElement("div");
             icon.className = "reward-value reward-gold";
-            icon.textContent = badge.icon || "🏆";
+            const badgeIcon = document.createElement('i');
+            badgeIcon.className = 'bi ' + (/^bi-[a-z0-9-]+$/.test(badge.icon || '') ? badge.icon : 'bi-award-fill');
+            badgeIcon.setAttribute('aria-hidden', 'true');
+            icon.appendChild(badgeIcon);
 
             const name = document.createElement("h3");
             name.textContent = badge.name;
@@ -161,7 +167,8 @@ async function loadXpHistory() {
             card.style.marginBottom = "12px";
 
             const activity = document.createElement("strong");
-            activity.textContent = transaction.activityType;
+            const activityLabels = { DAILY_CHECK_IN: 'Daily check-in', GOAL_COMPLETED: 'Goal completed', JOURNAL_ENTRY: 'Reflection written' };
+            activity.textContent = activityLabels[transaction.activityType] || String(transaction.activityType || 'Progress earned').toLowerCase().replaceAll('_', ' ');
 
             const amount = document.createElement("span");
             amount.className = "reward-accent";

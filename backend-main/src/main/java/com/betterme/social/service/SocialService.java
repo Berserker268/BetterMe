@@ -42,12 +42,14 @@ public class SocialService {
     private final EntityManager entityManager;
     private final PresenceService presence;
     private final com.betterme.profile.service.ProfileService profiles;
+    private final com.betterme.notification.service.NotificationService notifications;
 
     public SocialService(UserRepository users, FriendshipRepository friendships, SocialPostRepository posts,
                          SocialPhotoRepository photos, SocialLikeRepository likes,
                          SocialCommentRepository comments, CommentLikeRepository commentLikes,
                          HiddenPostRepository hiddenPosts, EntityManager entityManager, PresenceService presence,
-                         com.betterme.profile.service.ProfileService profiles) {
+                         com.betterme.profile.service.ProfileService profiles,
+                         com.betterme.notification.service.NotificationService notifications) {
         this.users = users;
         this.friendships = friendships;
         this.posts = posts;
@@ -59,6 +61,7 @@ public class SocialService {
         this.entityManager = entityManager;
         this.presence = presence;
         this.profiles = profiles;
+        this.notifications = notifications;
     }
 
     public Person me(String email) { return person(user(email)); }
@@ -120,6 +123,7 @@ public class SocialService {
         friendship.setHighUser(highUser);
         friendship.setRequester(viewer);
         friendships.save(friendship);
+        socialAlert(otherId.equals(low) ? lowUser : highUser, viewer, " sent you a friend request.");
         return "Friend request sent.";
     }
 
@@ -133,7 +137,10 @@ public class SocialService {
             if (accept) return;
             throw bad("This request has already been accepted.");
         }
-        if (accept) friendship.setAccepted(true);
+        if (accept) {
+            friendship.setAccepted(true);
+            socialAlert(friendship.getRequester(), viewer, " accepted your friend request.");
+        }
         else friendships.delete(friendship);
     }
 
@@ -202,6 +209,7 @@ public class SocialService {
             reaction.setPost(post);
             reaction.setUser(viewer);
             likes.save(reaction);
+            socialAlert(post.getAuthor(), viewer, " liked your post.");
         } else if (!liked && existing != null) likes.delete(existing);
         likes.flush();
         return new Reaction(liked, likes.countByPostId(postId));
@@ -224,6 +232,7 @@ public class SocialService {
         comment.setAuthor(viewer);
         comment.setText(cleanText(text, 1000, "Write a comment first."));
         comments.save(comment);
+        socialAlert(post.getAuthor(), viewer, " commented on your post.");
         return new Comment(comment.getId(), person(viewer), comment.getText(), comment.getCreatedAt(), 0, 0, false, null);
     }
 
@@ -254,6 +263,11 @@ public class SocialService {
         reply.setReplyTo(target);
         reply.setText(cleanText(text, 1000, "Write a reply first."));
         comments.save(reply);
+        User replyRecipient = target == null ? parent.getAuthor() : target.getAuthor();
+        socialAlert(replyRecipient, viewer, " replied to your comment.");
+        if (!post.getAuthor().getId().equals(replyRecipient.getId())) {
+            socialAlert(post.getAuthor(), viewer, " replied in your post's comments.");
+        }
         return new Comment(reply.getId(), person(viewer), reply.getText(), reply.getCreatedAt(), 0, 0, false,
                 target == null ? null : person(target.getAuthor()));
     }
@@ -265,7 +279,10 @@ public class SocialService {
         SocialComment comment = comments.findById(commentId).orElseThrow(this::missing);
         if (!comment.getPost().getId().equals(postId)) throw missing();
         CommentLike existing = commentLikes.findByCommentIdAndUserId(commentId, viewer.getId()).orElse(null);
-        if (liked && existing == null) commentLikes.save(new CommentLike(comment, viewer));
+        if (liked && existing == null) {
+            commentLikes.save(new CommentLike(comment, viewer));
+            socialAlert(comment.getAuthor(), viewer, " liked your comment.");
+        }
         else if (!liked && existing != null) commentLikes.delete(existing);
         commentLikes.flush();
         return new Reaction(liked, commentLikes.countByCommentId(commentId));
@@ -320,6 +337,11 @@ public class SocialService {
 
     private User user(String email) { return users.findByEmail(email).orElseThrow(this::missing); }
     private Person person(User user) { return new Person(user.getId(), user.getFullName(), profiles.photoUrlFor(user.getId())); }
+    private void socialAlert(User recipient, User actor, String action) {
+        if (!recipient.getId().equals(actor.getId())) {
+            notifications.createNotification(recipient, "FRIEND", actor.getFullName() + action, "/social");
+        }
+    }
     private String cleanText(String text, int max, String emptyMessage) {
         String value = text == null ? "" : text.strip();
         if (value.isBlank()) throw bad(emptyMessage);

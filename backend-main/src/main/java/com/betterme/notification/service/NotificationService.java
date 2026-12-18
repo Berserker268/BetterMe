@@ -16,6 +16,7 @@ import java.util.*;
 
 @Service
 public class NotificationService {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(NotificationService.class);
 
     private final NotificationRepository notificationRepository;
     private final NotificationPreferenceRepository preferenceRepository;
@@ -62,17 +63,19 @@ public class NotificationService {
 
             Notification saved = notificationRepository.save(notification);
             long unreadCount = notificationRepository.countByUserIdAndReadFalse(user.getId());
-            streamService.sendNotification(user.getEmail(), saved, unreadCount);
+            String recipient = user.getEmail();
+            afterCommit(() -> streamService.sendNotification(recipient, saved, unreadCount));
         }
 
         if (emailEnabled) {
-            emailService.sendInstantAlertAsync(
-                    user.getEmail(),
-                    user.getFullName(),
+            String recipient = user.getEmail(), name = user.getFullName();
+            afterCommit(() -> emailService.sendInstantAlertAsync(
+                    recipient,
+                    name,
                     normalizedType,
                     cleanMessage,
                     safeLink
-            );
+            ));
         }
     }
 
@@ -93,7 +96,8 @@ public class NotificationService {
             notification.setRead(true);
             notificationRepository.save(notification);
             long unreadCount = notificationRepository.countByUserIdAndReadFalse(user.getId());
-            streamService.sendUnreadCount(user.getEmail(), unreadCount);
+            String recipient = user.getEmail();
+            afterCommit(() -> streamService.sendUnreadCount(recipient, unreadCount));
         }
 
         return notification;
@@ -109,7 +113,8 @@ public class NotificationService {
             notification.setRead(true);
         }
         notificationRepository.saveAll(unread);
-        streamService.sendUnreadCount(user.getEmail(), 0);
+        String recipient = user.getEmail();
+        afterCommit(() -> streamService.sendUnreadCount(recipient, 0));
     }
 
     public List<NotificationPreferenceView> getPreferencesForUser(Long userId) {
@@ -164,6 +169,18 @@ public class NotificationService {
     }
 
     // Blocks external or protocol-relative redirects so notifications stay inside BetterMe.
+    private void afterCommit(Runnable action) {
+        if (org.springframework.transaction.support.TransactionSynchronizationManager.isSynchronizationActive()) {
+            org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(
+                new org.springframework.transaction.support.TransactionSynchronization() {
+                    @Override public void afterCommit() {
+                        try { action.run(); }
+                        catch (Exception e) { log.warn("Notification delivery failed after commit", e); }
+                    }
+                });
+        } else action.run();
+    }
+
     public String validateInternalLink(String link) {
         if (link == null || link.isBlank()) {
             return null;

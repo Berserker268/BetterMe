@@ -35,10 +35,7 @@ public class NotificationPageController {
 
     @GetMapping("/notifications")
     public String notificationsPage(Authentication authentication, Model model) {
-        User user = getCurrentUser(authentication);
-        model.addAttribute("notifications", notificationService.getUserNotifications(user.getId()));
-        model.addAttribute("unreadCount", notificationService.getUnreadCount(user.getId()));
-        return "notifications";
+        return "redirect:/home?notifications=open";
     }
 
     @PostMapping("/notifications/{id}/read")
@@ -67,9 +64,7 @@ public class NotificationPageController {
 
     @GetMapping("/notifications/preferences")
     public String preferencesPage(Authentication authentication, Model model) {
-        User user = getCurrentUser(authentication);
-        model.addAttribute("preferences", notificationService.getPreferencesForUser(user.getId()));
-        return "notification-preferences";
+        return "redirect:/home?notifications=preferences";
     }
 
     @PostMapping("/notifications/preferences")

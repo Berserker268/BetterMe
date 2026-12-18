@@ -25,7 +25,7 @@ public final class ReportComposer {
         String range = SHORT.format(weekStart) + " - " + SHORT.format(weekEnd);
         String subject = "Your BetterMe week: " + range;
         String first = firstName(name);
-        String link = trimSlash(baseUrl) + "/analytics";
+        String link = trimSlash(baseUrl) + "/profile#insights";
         List<String> lines = new ArrayList<>();
         for (Card c : cards) lines.add(describe(c));
         List<String> highlights = highlights(cards);

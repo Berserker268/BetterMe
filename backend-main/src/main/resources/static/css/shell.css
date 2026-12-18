@@ -118,3 +118,54 @@ i.bi { line-height: 1; }
   color: var(--sh-orange);
 }
 .notif-toast-msg { font-size: 0.9rem; line-height: 1.35; }
+/* Shared bell inbox and preferences. Native details/dialog provide keyboard behavior. */
+#shNotifications{position:relative;font-family:var(--sh-sans);color:var(--sh-text)}
+#shNotifications>summary{list-style:none;cursor:pointer;border-radius:.5rem;padding:.4rem;display:inline-flex;position:relative}
+#shNotifications>summary::-webkit-details-marker{display:none}
+#shNotifications>summary:focus-visible,#shNotifications button:focus-visible,#shNotifications select:focus-visible,#shNotifPrefs :focus-visible{outline:2px solid var(--sh-orange);outline-offset:3px}
+#shNotifications .sh-notif-panel{position:absolute;top:calc(100% + .9rem);right:0;width:min(27rem,calc(100vw - 2rem));background:#162127;border:1px solid #435057;border-radius:1rem;box-shadow:0 18px 55px #0006;z-index:60;overflow:hidden;text-align:left}
+#shNotifications .sh-notif-head,#shNotifPrefs .sh-notif-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.2rem;border-bottom:1px solid #33434b}
+#shNotifications h2,#shNotifPrefs h2{font:600 1.1rem/1.4 var(--sh-sans);color:#f3ede8;margin:0;text-transform:none;letter-spacing:normal}
+#shNotifications .sh-notif-head p,#shNotifPrefs .sh-notif-head p{font:400 .72rem/1.6 var(--sh-sans);color:#9eafb5;margin:.3rem 0 0}
+#shNotifications button,#shNotifPrefs button{font:500 .72rem/1.5 var(--sh-sans);text-transform:none;letter-spacing:normal;cursor:pointer;color:#e8ac80;background:transparent;border:1px solid #52616a;border-radius:.5rem;padding:.45rem .65rem}
+#shNotifications button:hover,#shNotifPrefs button:hover{background:#25353c;border-color:#b18968}
+#shNotifications button:disabled,#shNotifPrefs button:disabled{opacity:.5;cursor:default}
+#shNotifications .sh-notif-icon,#shNotifPrefs .sh-notif-icon{width:2.3rem;height:2.3rem;display:grid;place-items:center;padding:0;border:0;flex:none;font-size:1rem}
+#shNotifications .sh-notif-toolbar{display:flex;gap:.5rem;justify-content:space-between;align-items:center;padding:.8rem 1rem;border-bottom:1px solid #33434b}
+#shNotifications select{font:400 .73rem var(--sh-sans);color:#e7e7df;background:#101c23;border:1px solid #46565e;padding:.6rem;border-radius:.5rem;min-width:0;max-width:60%}
+#shNotifications .sh-notif-list{max-height:min(55dvh,30rem);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#775f4a #162127}
+#shNotifications .sh-notif-item{display:flex;gap:.8rem;padding:1rem 1.1rem;border-bottom:1px solid #2b3c44;background:#162127}
+#shNotifications .sh-notif-item.is-unread{background:#1e2c31;border-left:3px solid #e8955a;padding-left:calc(1.1rem - 3px)}
+#shNotifications .sh-notif-item>i{font-size:1.15rem;color:#e4a477;margin-top:.2rem;flex:none}
+#shNotifications .sh-notif-item-body{min-width:0;flex:1}
+#shNotifications .sh-notif-item-body>p{color:#e7e8e1;font:400 .8rem/1.7 var(--sh-sans);margin:.35rem 0 .6rem;overflow-wrap:anywhere;text-wrap:pretty}
+#shNotifications .sh-notif-meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.3rem;font:400 .62rem/1.5 var(--sh-sans);color:#95a8b0}
+#shNotifications .sh-notif-meta>span{color:#d8b18e}
+#shNotifications .sh-notif-item-actions{display:flex;gap:.5rem}
+#shNotifications .sh-notif-item-actions button{border:0;padding:.2rem 0;margin-right:.6rem;font-size:.68rem}
+#shNotifications .sh-notif-footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem;padding:.85rem 1rem;border-top:1px solid #33434b}
+#shNotifications .sh-notif-footer>button{font-size:.68rem}
+.sh-notif-sr{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0);white-space:nowrap;border:0!important}
+#shNotifications .sh-notif-status,#shNotifPrefs .sh-notif-status{font:400 .75rem/1.7 var(--sh-sans);color:#bbd4c3;margin:.7rem 1rem;padding:.6rem .75rem;border:1px solid #536f60;border-radius:.5rem;background:#22352c}
+#shNotifications .sh-notif-status.is-error,#shNotifPrefs .sh-notif-status.is-error{color:#f0b9ac;border-color:#9c6963;background:#3b2b29}
+#shNotifications .sh-notif-empty,#shNotifPrefs .sh-notif-empty{font:400 .78rem/1.8 var(--sh-sans);color:#a2b5bc;text-align:center;padding:1.8rem 1.1rem;margin:0}
+#shNotifPrefs{position:fixed;inset:0;margin:auto;width:min(38rem,calc(100vw - 2rem));max-height:85dvh;padding:0;background:#162127;color:#f3ede8;border:1px solid #5c615b;border-radius:1rem;overflow-y:auto;font-family:var(--sh-sans);box-shadow:0 20px 70px #0008;text-align:left}
+#shNotifPrefs:not([open]){display:none!important}
+#shNotifPrefs::backdrop{background:#061015c9}
+#shNotifPrefs .sh-notif-pref-quick{padding:.9rem 1.2rem;display:flex;gap:.6rem;border-bottom:1px solid #33434b}
+#shNotifPrefRows{padding:0 1.2rem}
+#shNotifPrefs .sh-notif-pref-row{border:0;border-bottom:1px solid #33434b;min-width:0;margin:0;padding:1rem 0}
+#shNotifPrefs legend{float:left;width:100%;font:600 .82rem/1.5 var(--sh-sans);padding:0;color:#f3ede8;margin-bottom:.2rem}
+#shNotifPrefs .sh-notif-pref-row>p{clear:both;font:400 .7rem/1.7 var(--sh-sans);color:#9eafb5;margin:.3rem 0 .8rem;text-wrap:pretty}
+#shNotifPrefs .sh-notif-switches{display:flex;gap:1.4rem;align-items:center}
+#shNotifPrefs label.sh-notif-switch{display:inline-flex;align-items:center;gap:.6rem;font:400 .75rem var(--sh-sans);color:#d7dedf;margin:0;text-transform:none;letter-spacing:normal;cursor:pointer}
+#shNotifPrefs input[type=checkbox]{appearance:auto;width:1.15rem;height:1.15rem;padding:0;margin:0;accent-color:#e8955a;cursor:pointer;flex:none}
+#shNotifPrefs .sh-notif-pref-footer{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;padding:1rem 1.2rem}
+#shNotifPrefs .sh-notif-pref-footer>span{font:400 .65rem/1.7 var(--sh-sans);color:#9eafb5;max-width:25ch}
+#shNotifPrefs #shNotifSave{background:#e4a274;color:#122027;border-color:#e4a274;white-space:nowrap}
+#shNotifPrefs #shNotifSave:hover{background:#efb98f}
+#shNotifications [hidden],#shNotifPrefs [hidden]{display:none!important}
+#notifToastStack button.notif-toast{font-family:var(--sh-sans);text-align:left;cursor:pointer;color:#f3ede8}
+@media(max-width:600px){#shNotifications .sh-notif-panel{position:fixed;top:5rem;right:1rem;left:1rem;width:auto;max-height:calc(100dvh - 6rem);overflow:auto}#shNotifications .sh-notif-list{max-height:48dvh}#shNotifPrefs{width:calc(100vw - 1.4rem);max-height:90dvh}#shNotifPrefs .sh-notif-head{padding:1rem}#shNotifPrefs .sh-notif-pref-footer{flex-wrap:wrap;gap:.8rem}#shNotifPrefs .sh-notif-pref-footer>span{max-width:100%}#shNotifPrefs #shNotifSave{width:100%}}
+/* Live alerts stay beside the top-bar bell rather than appearing at the bottom. */
+.notif-toast-stack{top:5.5rem;bottom:auto;right:1.4rem}

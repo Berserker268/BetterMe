@@ -1,161 +1,40 @@
-
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Rewards | BetterMe</title>
-
-    <link rel="stylesheet"
-          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-
-    <link rel="stylesheet" th:href="@{/css/shell.css}">
-    <link rel="stylesheet" th:href="@{/css/rewards.css}">
-    <meta name="_csrf" th:content="${_csrf.token}">
-    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Progress | BetterMe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" th:href="@{/css/shell.css}"><link rel="stylesheet" th:href="@{/css/rewards.css(v=training-arc-1)}">
+<meta name="_csrf" th:content="${_csrf.token}"><meta name="_csrf_header" th:content="${_csrf.headerName}">
 </head>
-
-<body>
-
-<div class="app">
-
-    <nav th:replace="~{fragments/shell :: sidebar('rewards')}"></nav>
-
-    <main class="page" style="flex: 1; min-width: 0;">
-
-        <div class="shell-top" style="padding: 20px 28px;">
-            <div th:replace="~{fragments/shell :: topbar}"></div>
-        </div>
-
-        <div class="rewards-page">
-
-            <header class="rewards-header">
-                <div>
-                    <p class="rewards-eyebrow">Your journey matters</p>
-                    <h1>Motivation & Rewards</h1>
-                    <p class="rewards-subtitle">
-                        Every small step takes you closer to becoming better.
-                    </p>
-                </div>
-            </header>
-
-            <!-- Progress summary -->
-            <section class="rewards-grid">
-
-                <article class="reward-card">
-                    <span class="reward-label">Total experience</span>
-                    <strong class="reward-value reward-accent" id="totalXp">--</strong>
-                    <span class="reward-muted">XP earned</span>
-                </article>
-
-                <article class="reward-card">
-                    <span class="reward-label">Current level</span>
-                    <strong class="reward-value reward-blue" id="currentLevel">--</strong>
-                    <span class="reward-muted">Keep progressing</span>
-                </article>
-
-                <article class="reward-card">
-                    <span class="reward-label">Current streak</span>
-                    <strong class="reward-value reward-gold" id="currentStreak">--</strong>
-                    <span class="reward-muted">Consecutive days</span>
-                </article>
-
-            </section>
-<!-- Daily Check-in -->
-<section class="reward-section reward-card">
-    <h2 class="reward-section-title">Daily Check-in</h2>
-
-    <p class="reward-muted">
-        Check in today to maintain your streak and earn 5 XP.
-    </p>
-
-    <button type="button" class="reward-btn" id="dailyCheckInBtn">
-        Check in today
-    </button>
-
-    <p id="checkInMessage" class="reward-muted"></p>
+<body class="rewards-body"><div class="app">
+<nav th:replace="~{fragments/shell :: sidebar('rewards')}"></nav>
+<main class="rewards-main">
+<div class="rewards-topbar"><div th:replace="~{fragments/shell :: topbar}"></div></div>
+<div class="rewards-page">
+<header class="rewards-header">
+<div class="rewards-hero-copy"><p class="rewards-eyebrow">YOUR TRAINING ARC</p><h1>EVERY DAY.<br><em>A LITTLE STRONGER.</em></h1><p class="rewards-subtitle">Small steps. Quiet victories. A story only you can write.</p><a href="#daily-quest" class="rewards-hero-link">Make today count <i class="bi bi-arrow-down-right" aria-hidden="true"></i></a></div>
+<span class="rewards-hero-caption">THE JOURNEY IS THE REWARD</span>
+</header>
+<div class="rewards-layout"><div class="rewards-primary">
+<section class="reward-card rewards-level-panel" aria-labelledby="level-title">
+<div class="rewards-section-head"><div><p class="rewards-eyebrow">Character progression</p><h2 id="level-title">Your next chapter</h2></div><i class="bi bi-stars" aria-hidden="true"></i></div>
+<div class="rewards-level-overview"><div class="rewards-level-emblem"><span>LEVEL</span><strong id="currentLevel">--</strong><i class="bi bi-chevron-double-up" aria-hidden="true"></i></div><div class="rewards-level-details"><p class="reward-label">Experience earned</p><div class="rewards-xp-total"><strong id="totalXp">--</strong><span>XP</span></div><p class="reward-muted">Every effort adds up. Keep moving forward.</p></div></div>
+<div class="rewards-progress-label"><span>Next level</span><span id="levelProgressPercent">--</span></div>
+<div class="reward-progress-track" role="progressbar" aria-label="Progress toward the next level" aria-valuemin="0" aria-valuemax="100" id="levelProgressTrack"><div class="reward-progress-fill" id="levelProgressBar"></div></div>
+<p class="reward-muted" id="levelProgressText" role="status">Loading your progress...</p>
 </section>
-            <!-- Level progress -->
-            <section class="reward-section reward-card">
-                <h2 class="reward-section-title">Level progress</h2>
-
-                <p class="reward-muted" id="levelProgressText">
-                    Loading your progress...
-                </p>
-
-                <div class="reward-progress-track">
-                    <div class="reward-progress-fill" id="levelProgressBar"></div>
-                </div>
-            </section>
-
-            <!-- Badges -->
-            <section class="reward-section">
-                <h2 class="reward-section-title">Your achievements</h2>
-
-                <div id="badgesContainer" class="rewards-grid">
-                    <div class="reward-empty">
-                        Loading achievements...
-                    </div>
-                </div>
-            </section>
-
-            <!-- XP history -->
-            <section class="reward-section">
-                <h2 class="reward-section-title">XP history</h2>
-
-                <div id="historyContainer">
-                    <div class="reward-empty">
-                        Loading XP history...
-                    </div>
-                </div>
-            </section>
-
-            <!-- Accountability partner -->
-            <section class="reward-section reward-card">
-                <h2 class="reward-section-title">Accountability partner</h2>
-
-                <p class="reward-muted">
-                    Stay consistent together and encourage each other.
-                </p>
-
-                <div class="field">
-                    <label for="partnerEmail">Partner's email address</label>
-                    <input
-                        type="email"
-                        id="partnerEmail"
-                        class="reward-input"
-                        placeholder="Enter your partner's email">
-                </div>
-
-                <button type="button" class="reward-btn" id="invitePartnerBtn">
-                    Send invitation
-                </button>
-
-                <p id="partnerMessage" class="reward-muted"></p>
-
-<!-- Received Invitations -->
-<div class="reward-subsection">
-    <h3>Pending invitations</h3>
-    <div id="invitationsContainer">
-        <p class="reward-muted">Loading invitations...</p>
-    </div>
+<section class="reward-card rewards-achievements" aria-labelledby="achievements-title"><div class="rewards-section-head"><div><p class="rewards-eyebrow">Proof of your persistence</p><h2 id="achievements-title">Milestones collected</h2></div><i class="bi bi-award" aria-hidden="true"></i></div><div id="badgesContainer" class="rewards-grid" aria-live="polite"><div class="reward-empty">Loading achievements...</div></div></section>
+<section class="reward-card rewards-history" aria-labelledby="history-title"><div class="rewards-section-head"><div><p class="rewards-eyebrow">One step at a time</p><h2 id="history-title">Your journey log</h2></div><i class="bi bi-clock-history" aria-hidden="true"></i></div><div id="historyContainer" aria-live="polite"><div class="reward-empty">Loading XP history...</div></div></section>
 </div>
-
-<div class="reward-subsection">
-    <h3>Active partner</h3>
-    <div id="partnersContainer">
-        <p class="reward-muted">Loading partner...</p>
-    </div>
-</div>
-            </section>
-
-        </div>
-    </main>
-</div>
-
-<script th:src="@{/js/shell.js}"></script>
-<script th:src="@{/js/rewards.js}"></script>
-
-</body>
-</html>
+<aside class="rewards-secondary">
+<section class="reward-card rewards-quest" id="daily-quest" aria-labelledby="quest-title"><div class="rewards-quest-top"><span class="rewards-eyebrow">Daily quest</span><span class="rewards-xp-chip">+5 XP</span></div><div class="rewards-flame"><i class="bi bi-fire" aria-hidden="true"></i></div><div class="rewards-streak"><strong id="currentStreak">--</strong><span>day streak</span></div><h2 id="quest-title">Keep the flame alive</h2><p class="reward-muted">Show up for yourself. Check in today and take your next small step.</p><button type="button" class="reward-btn" id="dailyCheckInBtn">Check in today</button><p id="checkInMessage" class="reward-muted" role="status"></p></section>
+<section class="reward-card rewards-partners" aria-labelledby="partner-title"><div class="rewards-section-head"><div><p class="rewards-eyebrow">Better together</p><h2 id="partner-title">Your training partner</h2></div><i class="bi bi-people" aria-hidden="true"></i></div><p class="reward-muted">Even the strongest heroes have someone in their corner.</p><label for="partnerEmail">Invite by email</label><input type="email" id="partnerEmail" class="reward-input" placeholder="Your partner's email" autocomplete="email"><button type="button" class="reward-btn reward-btn-outline" id="invitePartnerBtn">Send invitation <i class="bi bi-arrow-up-right" aria-hidden="true"></i></button><p id="partnerMessage" class="reward-muted" role="status"></p>
+<div class="reward-subsection"><h3>Pending invitations</h3><div id="invitationsContainer"><p class="reward-muted">Loading invitations...</p></div></div>
+<div class="reward-subsection"><h3>In your corner</h3><div id="partnersContainer"><p class="reward-muted">Loading partners...</p></div></div></section>
+<p class="rewards-note">You don't need to be the best.<br><em>Just a little better than yesterday.</em></p>
+</aside></div></div></main></div>
+<script th:src="@{/js/shell.js}"></script><script th:src="@{/js/rewards.js(v=training-arc-1)}"></script>
+</body></html>

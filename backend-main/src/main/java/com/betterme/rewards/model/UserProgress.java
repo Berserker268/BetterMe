@@ -8,6 +8,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
+@org.hibernate.annotations.DynamicUpdate
 @Table(
     name = "user_progress",
     uniqueConstraints = @UniqueConstraint(
@@ -38,6 +39,10 @@ public class UserProgress {
     private Integer longestStreak = 0;
 
     private LocalDate lastCheckInDate;
+    private LocalDate lastStreakWarningDate;
+
+    public LocalDate getLastStreakWarningDate() { return lastStreakWarningDate; }
+    public void setLastStreakWarningDate(LocalDate date) { this.lastStreakWarningDate = date; }
 
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
