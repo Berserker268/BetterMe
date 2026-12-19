@@ -6,12 +6,13 @@
   <title th:text="${course.title} + ' - BetterMe'">Course - BetterMe</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link rel="stylesheet" th:href="@{/css/shell.css}">
-  <link rel="stylesheet" th:href="@{/css/builder.css}">
+  <link rel="stylesheet" th:href="@{/css/builder.css(v=journey-1)}">
+  <link rel="stylesheet" th:href="@{/css/workspace-themes.css(v=distinct-1)}">
 </head>
-<body>
+<body class="builder-body course-page builder-detail">
 
 <div class="app">
   <nav th:replace="~{fragments/shell :: sidebar('courses')}"></nav>
@@ -33,8 +34,8 @@
       </div>
     </section>
 
-    <main class="layout">
-      <aside class="panel create-panel">
+    <main class="layout" id="builder-content">
+      <aside class="panel create-panel" id="builder-create">
         <h2>Add a Module</h2>
         <form th:action="@{/courses/{id}/modules/add(id=${course.id})}" th:object="${moduleForm}" method="post">
           <div class="field">
@@ -51,9 +52,10 @@
               onsubmit="return confirm('Delete this course, all modules, and all lessons?');">
           <button type="submit" class="btn btn-danger btn-wide">Delete Course</button>
         </form>
+        <figure class="course-study-scene"><img th:src="@{/images/login-bg.jpg}" alt="" loading="lazy"><figcaption>A little time. A new chapter.</figcaption></figure>
       </aside>
 
-      <section>
+      <section class="builder-collection">
         <p class="alert-error" th:if="${errorMessage}" th:text="${errorMessage}"></p>
 
         <div class="empty" th:if="${#lists.isEmpty(course.modules)}">
@@ -112,8 +114,8 @@
           </div>
 
           <form class="inline-add" th:action="@{/courses/modules/{moduleId}/lessons/add(moduleId=${module.id})}" method="post">
-            <input type="text" name="title" maxlength="150" placeholder="New lesson title..." required>
-            <input type="url" name="contentUrl" maxlength="500" placeholder="Content link (optional https://...)">
+            <input type="text" name="title" maxlength="150" placeholder="New lesson title..." aria-label="New lesson title" required>
+            <input type="url" name="contentUrl" maxlength="500" placeholder="Content link (optional https://...)" aria-label="Lesson resource link (optional)">
             <button type="submit" class="btn btn-primary btn-sm">Add Lesson</button>
           </form>
         </article>

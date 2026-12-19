@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link rel="stylesheet" th:href="@{/css/style.css}">
   <link rel="stylesheet" th:href="@{/css/shell.css}">
-  <link rel="stylesheet" th:href="@{/css/app.css}">
+  <link rel="stylesheet" th:href="@{/css/app.css(v=live-home-1)}">
 </head>
 <body class="app-body">
 <div class="app">
@@ -22,29 +22,27 @@
       <div th:replace="~{fragments/shell :: topbar}"></div>
 
       <div class="greeting">
-        <h1><span id="hello">Good morning</span>, Mahdi!</h1>
+        <h1><span id="hello">Good morning</span>, <span id="home-name" th:text="${dashboard.firstName}">friend</span>!</h1>
         <p>Be a little <em>better</em> than yesterday.</p>
+        <span id="home-update-status" class="home-update-status" role="status" hidden></span>
       </div>
 
       <div class="top-cards">
         <div class="box">
           <h2>Your Progress</h2>
           <div class="progress-body">
-            <div class="ring" style="--p:72%"><span>72%</span></div>
+            <div class="home-ring-wrap"><div class="ring" id="home-goal-ring" th:style="|--p:${dashboard.goalProgress}%|" role="progressbar" aria-label="Average progress across your goals" aria-valuemin="0" aria-valuemax="100" th:aria-valuenow="${dashboard.goalProgress}"><span id="home-goal-percent" th:text="|${dashboard.goalProgress}%|">0%</span></div><a th:href="@{/goals}" id="home-goal-caption" class="muted" th:text="${dashboard.goalCount == 0 ? 'Set your first goal' : 'Average goal progress'}">Average goal progress</a></div>
             <div class="stat-list">
-              <div class="stat-item"><i class="bi bi-graph-up-arrow"></i><div><b>840 XP</b><span class="muted">Level 4</span></div></div>
-              <div class="stat-item"><i class="bi bi-trophy"></i><div><b>12</b><span class="muted">Total Streak (days)</span></div></div>
-              <div class="stat-item"><i class="bi bi-star-fill"></i><div><b>620</b><span class="muted">Total Points</span></div></div>
+              <div class="stat-item"><i class="bi bi-graph-up-arrow"></i><div><b id="home-xp" th:text="|${dashboard.xp} XP|">0 XP</b><span class="muted" id="home-level" th:text="|Level ${dashboard.level}|">Level 1</span></div></div>
+              <div class="stat-item"><i class="bi bi-trophy"></i><div><b id="home-best-streak" th:text="|${dashboard.bestStreak} ${dashboard.bestStreak == 1 ? 'day' : 'days'}|">0 days</b><span class="muted">Best check-in streak</span></div></div>
+              <div class="stat-item"><i class="bi bi-star-fill"></i><div><b id="home-badges" th:text="${dashboard.badges}">0</b><span class="muted">Badges earned</span></div></div>
             </div>
           </div>
         </div>
 
         <div class="box">
-          <div class="box-head"><h2>Today's Tasks</h2><a href="#">View all →</a></div>
-          <div class="task done"><i class="bi bi-check-circle"></i><span class="name">Read chapter 3</span><span class="badge">Completed</span></div>
-          <div class="task"><i class="bi bi-circle"></i><span class="name">Morning workout</span></div>
-          <div class="task"><i class="bi bi-circle"></i><span class="name">Fajr prayer</span></div>
-          <div class="task"><i class="bi bi-circle"></i><span class="name">25 min focus session</span></div>
+          <div class="box-head"><h2>Today's checklist</h2><a th:href="@{/profile#insights}">Overview →</a></div>
+          <div id="home-tasks"><a class="task" th:each="task : ${dashboard.tasks}" th:classappend="${task.done} ? 'done'" th:href="${task.link}"><i class="bi" th:classappend="${task.done} ? 'bi-check-circle' : 'bi-circle'" aria-hidden="true"></i><span class="name"><span th:text="${task.title}">Task</span><small th:text="${task.label}"></small></span><span class="badge" th:if="${task.done}">Done</span></a></div>
         </div>
 
         <div class="home-quote">
@@ -60,35 +58,33 @@
         <div class="rewards-body">
           <div class="r-streak">
             <i class="bi bi-fire big-icon"></i>
-            <div><div class="big-text">12 days</div><span class="muted">Current streak</span></div>
+            <div><div class="big-text" id="home-current-streak" th:text="|${dashboard.streak} ${dashboard.streak == 1 ? 'day' : 'days'}|">0 days</div><span class="muted">Current streak</span></div>
           </div>
           <div class="r-level">
             <i class="bi bi-trophy trophy-sq"></i>
             <div class="level-info">
-              <div class="level-title">Level 4</div>
-              <span class="muted">840 / 1000 XP</span>
-              <div class="bar"><span style="width:84%"></span></div>
+              <div class="level-title" id="home-reward-level" th:text="|Level ${dashboard.level}|">Level 1</div>
+              <span class="muted" id="home-level-fraction" th:text="|${dashboard.levelEarned} / ${dashboard.levelRequired} XP|">0 / 100 XP</span>
+              <div class="bar" id="home-level-track" role="progressbar" aria-label="Progress to next Rewards level" aria-valuemin="0" aria-valuemax="100" th:aria-valuenow="${dashboard.levelPercent}"><span id="home-level-fill" th:style="|width:${dashboard.levelPercent}%|"></span></div>
             </div>
           </div>
           <div class="r-next">
-            <span class="muted">Next reward:</span>
-            <div class="next-xp"><i class="bi bi-gift"></i> 50 XP</div>
+            <a class="muted" th:href="@{/rewards}" id="home-next-level" th:text="|To Level ${dashboard.level + 1}|"></a>
+            <div class="next-xp"><i class="bi bi-gift" aria-hidden="true"></i><span id="home-next-xp" th:text="|${dashboard.nextLevelRemaining} XP|">100 XP</span></div>
           </div>
         </div>
       </div>
 
       <div class="box">
-        <div class="box-head"><h2>Friends Activity</h2><a href="#">View all →</a></div>
-        <div class="friend"><div class="avatar green">YC</div><span class="text"><b>Yamin</b> finished a 7-day challenge</span><span class="muted">2h ago</span></div>
-        <div class="friend"><div class="avatar orange">RM</div><span class="text"><b>Raiyan</b> reached a 5-day streak</span><span class="muted">4h ago</span></div>
+        <div class="box-head"><h2>Friends Activity</h2><a th:href="@{/social}">View all →</a></div>
+        <div id="home-friends"><p class="home-empty" th:if="${#lists.isEmpty(dashboard.friends)}">No shared updates yet. <a th:href="@{/social}">Find friends on Social</a>.</p><a class="friend" th:each="friend : ${dashboard.friends}" th:href="@{/social}"><span class="avatar home-friend-avatar"><img th:if="${friend.photoUrl != null}" th:src="${friend.photoUrl}" alt=""><span th:unless="${friend.photoUrl != null}" th:text="${friend.initials}"></span></span><span class="text"><b th:text="${friend.name}"></b><span class="home-friend-preview" th:text="${friend.text}"></span></span><span class="muted" th:text="${friend.time}"></span></a></div>
       </div>
     </section>
 
     <section class="row3">
         <div class="box recent">
-            <div class="box-head"><h2>Your Recent Activity</h2><a class="btn-outline" href="#">View Progress →</a></div>
-            <div class="activity"><i class="bi bi-graph-up-arrow"></i><span class="what">Completed "Read chapter 3"</span><span class="muted">2h ago</span></div>
-            <div class="activity"><i class="bi bi-trophy"></i><span class="what">Earned 50 XP</span><span class="muted">2h ago</span></div>
+            <div class="box-head"><h2>Your Recent Activity</h2><a class="btn-outline" th:href="@{/rewards}">View Progress →</a></div>
+            <div id="home-activities"><p class="home-empty" th:if="${#lists.isEmpty(dashboard.activities)}">Your journey starts here. <a th:href="@{/rewards}">Check in today</a> to take the first step.</p><a class="activity" th:each="activity : ${dashboard.activities}" th:href="${activity.link}"><i class="bi" th:classappend="|bi-${activity.icon}|" aria-hidden="true"></i><span class="what" th:text="${activity.text}"></span><span class="muted" th:text="${activity.time}"></span></a></div>
         </div>
         
         <div class="box prayer">
@@ -114,5 +110,6 @@
 </script>
 <script th:src="@{/js/shell.js}"></script>
 <script th:src="@{/js/home-prayer.js(v=1)}"></script>
+<script th:src="@{/js/home-dashboard.js(v=1)}"></script>
 </body>
 </html>

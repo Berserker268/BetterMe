@@ -78,6 +78,6 @@ public class DailyDigestScheduler {
         if (sent) {
             return "Daily digest sent to " + user.getEmail() + ".";
         }
-        return "Could not send digest email. Check MAIL_USERNAME and MAIL_PASSWORD in backend-main/.env.";
+        return "Could not send digest email. Check MAIL_USERNAME, MAIL_PASSWORD and MAIL_FROM in backend-main/.env.";
     }
 }

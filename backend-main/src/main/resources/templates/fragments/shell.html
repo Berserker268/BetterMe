@@ -13,22 +13,28 @@
     <a class="nav" href="#"><i class="bi bi-clock"></i> Focus</a>
     <a class="nav" href="#"><i class="bi bi-bar-chart"></i> Track</a>
     <a class="nav" th:classappend="${active == 'social'} ? 'active'" th:href="@{/social}"><i class="bi bi-people"></i> Social</a><a class="nav" href="#"><i class="bi bi-chat-square-dots"></i> Mentors</a>
-    <a class="nav" href="/rewards"><i class="bi bi-trophy"></i> Progress</a>
+    <a class="nav" th:classappend="${active == 'rewards'} ? 'active'" th:href="@{/rewards}"><i class="bi bi-trophy"></i> Progress</a>
     <a class="nav" th:classappend="${active == 'prayer'} ? 'active'" th:href="@{/prayer}"><i class="bi bi-moon-stars"></i> Prayer</a>
-    <a class="nav" th:classappend="${active == 'analytics'} ? 'active'" th:href="@{/analytics}"><i class="bi bi-graph-up-arrow"></i> Analytics</a>
-    <a class="nav" th:classappend="${active == 'notifications'} ? 'active'" th:href="@{/notifications}">
-        <i class="bi bi-bell"></i> Notifications
-        <span class="notif-badge" data-notif-badge hidden>0</span>
-    </a>
     <div class="side-card"><b>Keep going!</b><span>You're doing great.</span></div>
 </nav>
-<div class="sh-topbar" th:fragment="topbar" th:with="shellProfile=${@profileService.shell()}">
-    <div class="pill fire"><i class="bi bi-fire"></i> 12 days</div>
-    <div class="pill">Level 4 - 840 XP</div>
-    <a class="bell-link" th:href="@{/notifications}" aria-label="Notifications">
-        <i class="bi bi-bell bell"></i>
-        <span class="notif-badge notif-badge-top" data-notif-badge hidden>0</span>
-    </a>
+<div class="sh-topbar" th:fragment="topbar" th:with="shellProfile=${@profileService.shell()}, shellRewards=${@xpService.shellProgress()}">
+    <div class="pill fire" title="Daily Rewards check-in streak"><i class="bi bi-fire"></i> <span data-rewards-streak th:text="|${shellRewards.currentStreak} ${shellRewards.currentStreak == 1 ? 'day' : 'days'}|">0 days</span></div>
+    <div class="pill" data-rewards-level th:text="|Level ${shellRewards.level} - ${shellRewards.totalXp} XP|">Level 1 - 0 XP</div>
+    <details class="sh-notifications" id="shNotifications">
+      <summary class="bell-link" id="shNotifBell" aria-label="Notifications" aria-expanded="false" aria-controls="shNotifPanel"><i class="bi bi-bell bell" aria-hidden="true"></i><span class="notif-badge notif-badge-top" data-notif-badge hidden>0</span></summary>
+      <section class="sh-notif-panel" id="shNotifPanel" aria-label="Notification inbox">
+        <header class="sh-notif-head"><div><h2>Notifications</h2><p id="shNotifCount">Loading your alerts...</p></div><button type="button" id="shNotifSettings" class="sh-notif-icon" aria-label="Notification preferences" aria-haspopup="dialog" aria-controls="shNotifPrefs" title="Notification preferences"><i class="bi bi-sliders2" aria-hidden="true"></i></button></header>
+        <div class="sh-notif-toolbar"><label for="shNotifFilter" class="sh-notif-sr">Filter notifications</label><select id="shNotifFilter"><option value="ALL">All notifications</option><option value="UNREAD">Unread</option><option value="GOAL">Goals</option><option value="STREAK">Streaks</option><option value="CHALLENGE">Challenges</option><option value="FRIEND">Friends &amp; Social</option><option value="BOOKING">Bookings</option><option value="SYSTEM">System</option></select><button type="button" id="shNotifReadAll">Mark all read</button></div>
+        <p id="shNotifStatus" class="sh-notif-status" role="status" hidden></p>
+        <div id="shNotifList" class="sh-notif-list" aria-live="polite"></div>
+        <footer class="sh-notif-footer"><button type="button" id="shNotifMore" hidden>Load older alerts</button><button type="button" id="shNotifDigest"><i class="bi bi-envelope-paper" aria-hidden="true"></i> Send digest now</button></footer>
+      </section>
+    </details>
+    <dialog class="sh-notif-prefs" id="shNotifPrefs" aria-labelledby="shNotifPrefsTitle">
+      <header class="sh-notif-head"><div><h2 id="shNotifPrefsTitle">Notification preferences</h2><p>Choose what reaches you and where.</p></div><button type="button" id="shNotifPrefsClose" class="sh-notif-icon" aria-label="Close preferences"><i class="bi bi-x-lg" aria-hidden="true"></i></button></header>
+      <div class="sh-notif-pref-quick"><button type="button" id="shNotifEnableAll">Enable all</button><button type="button" id="shNotifMuteEmails">Mute all emails</button></div>
+      <form id="shNotifPrefsForm"><div id="shNotifPrefRows"></div><p id="shNotifPrefsStatus" class="sh-notif-status" role="status"></p><footer class="sh-notif-pref-footer"><span>Emails include instant alerts and the daily 8 AM digest.</span><button type="submit" id="shNotifSave">Save preferences</button></footer></form>
+    </dialog>
     <div class="avatar-wrap">
         <button class="avatar-btn" id="avatarBtn" type="button" aria-label="Account menu" aria-expanded="false">
             <span class="avatar"><img th:if="${shellProfile.photoUrl != null}" th:src="${shellProfile.photoUrl}" alt=""><span th:unless="${shellProfile.photoUrl != null}" th:text="${shellProfile.initials}">M</span></span><i class="bi bi-chevron-down"></i>

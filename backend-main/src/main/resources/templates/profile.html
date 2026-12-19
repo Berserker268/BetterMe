@@ -11,7 +11,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link rel="stylesheet" th:href="@{/css/shell.css(v=profile-1)}">
-  <link rel="stylesheet" th:href="@{/css/profile.css(v=1)}">
+  <link rel="stylesheet" th:href="@{/css/analytics.css(v=profile-insights-1)}">
+  <link rel="stylesheet" th:href="@{/css/profile.css(v=insights-1)}">
 </head>
 <body class="profile-body">
 <div class="app profile-app">
@@ -105,10 +106,14 @@
           </section>
         </aside>
       </div>
+      <section th:replace="~{analytics :: insights}"></section>
+      <footer class="profile-api-credit">Inspirational quotes provided by <a href="https://zenquotes.io/" target="_blank" rel="noopener noreferrer">ZenQuotes API</a></footer>
     </div>
   </main>
 </div>
 <script th:src="@{/js/shell.js(v=profile-1)}"></script>
 <script th:src="@{/js/profile.js(v=1)}"></script>
+<script th:src="@{/js/vendor/chart.umd.js}"></script>
+<script th:src="@{/js/analytics.js(v=profile-insights-1)}"></script>
 </body>
 </html>

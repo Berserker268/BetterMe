@@ -18,4 +18,8 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
     Optional<Notification> findByIdAndUserId(Long id, Long userId);
 
     long countByUserIdAndReadFalse(Long userId);
+
+    @org.springframework.data.jpa.repository.Query("select n from Notification n where n.user.id = :userId and (:type = '' or n.type = :type) and (:unread = false or n.read = false) order by n.createdAt desc, n.id desc")
+    org.springframework.data.domain.Page<Notification> inbox(Long userId, String type, boolean unread,
+            org.springframework.data.domain.Pageable pageable);
 }

@@ -14,6 +14,9 @@ import com.betterme.goal.model.GoalStatus;
 
 @Repository
 public interface GoalRepository extends JpaRepository<Goal, Long> {
+   @org.springframework.data.jpa.repository.Query("select avg(g.progress) from Goal g where g.user.id = :userId")
+   Double averageProgress(Long userId);
+   Optional<Goal> findFirstByUserIdAndStatusNotAndDeadlineIsNotNullOrderByDeadlineAscIdAsc(Long userId, GoalStatus status);
    long countByUserId(Long userId);
    long countByUserIdAndStatus(Long userId, GoalStatus status);
    Page<Goal> findByUserIdOrderByCreatedAtDesc(Long userId, Pageable pageable);

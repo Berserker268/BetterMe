@@ -6,5 +6,5 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 public class AnalyticsPageController {
     @GetMapping("/analytics")
-    public String page() { return "analytics"; }
+    public String page() { return "redirect:/profile#insights"; }
 }

@@ -12,12 +12,12 @@ public class WeeklyReportMailer {
     private final JavaMailSender sender;
     private final String from;
 
-    public WeeklyReportMailer(JavaMailSender sender, @Value("${spring.mail.username:}") String from) {
+    public WeeklyReportMailer(JavaMailSender sender, @Value("${app.mail.from:}") String from) {
         this.sender = sender;
         this.from = from == null ? "" : from.strip();
     }
 
-    /** False when no mail account is configured (MAIL_USERNAME is empty), so sending would fail anyway. */
+    /** No report is attempted until a verified sender address is configured. */
     public boolean configured() { return !from.isBlank(); }
 
     public void send(String to, ReportComposer.Content content) {
@@ -25,7 +25,7 @@ public class WeeklyReportMailer {
             MimeMessage message = sender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
             helper.setTo(to);
-            if (from.contains("@")) helper.setFrom(from);
+            if (from.contains("@")) helper.setFrom(from, "BetterMe");
             helper.setSubject(content.subject());
             helper.setText(content.text(), content.html());
             sender.send(message);

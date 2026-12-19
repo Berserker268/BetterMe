@@ -27,6 +27,8 @@ public class NotificationEmailService {
 
     @Value("${spring.mail.username:}")
     private String mailUsername;
+    @Value("${app.mail.from:}")
+    private String mailFrom;
 
     public NotificationEmailService(JavaMailSender mailSender) {
         this.mailSender = mailSender;
@@ -97,13 +99,13 @@ public class NotificationEmailService {
     }
 
     private boolean isMailConfigured() {
-        return mailUsername != null && !mailUsername.isBlank();
+        return mailUsername != null && !mailUsername.isBlank() && mailFrom != null && !mailFrom.isBlank();
     }
 
     private boolean sendPlainText(String to, String subject, String body) {
         try {
             SimpleMailMessage msg = new SimpleMailMessage();
-            msg.setFrom(mailUsername);
+            msg.setFrom("BetterMe <" + mailFrom + ">");
             msg.setTo(to);
             msg.setSubject(subject);
             msg.setText(body);
