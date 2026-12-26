@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="_csrf" th:content="${_csrf.token}">
+  <meta name="_csrf_header" th:content="${_csrf.headerName}">
+  <title>Companion | BetterMe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" th:href="@{/css/shell.css}">
+  <link rel="stylesheet" th:href="@{/css/pet.css(v=5)}">
+</head>
+<body class="pet-body">
+<div class="app">
+  <nav th:replace="~{fragments/shell :: sidebar('rewards')}"></nav>
+
+  <main class="pet-main">
+    <div class="pet-topbar"><div th:replace="~{fragments/shell :: topbar}"></div></div>
+
+    <div class="pet-page">
+      <header class="pet-header">
+        <div>
+          <p class="pet-eyebrow">Spirit sanctuary · BetterMe</p>
+          <h1>Walk the horizon with <em id="petHeadingName" th:text="${pet.name}">Ember</em></h1>
+          <p class="pet-subtitle">Inspired by quiet forest spirits, loyal crewmates, and steadfast scouts — every step you log fuels your companion's growth.</p>
+        </div>
+        <div class="pet-header-links">
+          <a th:href="@{/home}" class="pet-btn pet-btn-outline"><i class="bi bi-house-door" aria-hidden="true"></i> Dashboard</a>
+          <a th:href="@{/rewards}" class="pet-btn pet-btn-outline"><i class="bi bi-trophy" aria-hidden="true"></i> Progress</a>
+        </div>
+      </header>
+
+      <p id="petNotice" class="pet-status" role="status" aria-live="polite" hidden></p>
+
+      <section class="pet-grid" aria-label="Companion status and actions">
+        <article class="pet-card pet-stage-card" aria-labelledby="petStageTitle">
+          <div class="pet-stage-top">
+            <span class="pet-pill" id="petStagePill" th:text="${pet.stageTitle}">Ember Egg</span>
+            <span class="pet-mood-pill" id="petMoodPill" th:data-mood="${pet.mood}" th:text="${pet.moodLabel}">Resting</span>
+          </div>
+
+          <div class="pet-scene">
+            <div class="pet-scene-stars" aria-hidden="true"></div>
+            <div class="pet-scene-hills" aria-hidden="true"></div>
+            <div class="pet-art-frame" id="petArtFrame" th:data-stage="${pet.stage}" th:data-mood="${pet.mood}" role="img" th:aria-label="|${pet.name}, a ${pet.stageTitle}|">
+              <!-- Inline Ghibli/Anime-inspired SVG artwork rendered by pet.js -->
+            </div>
+          </div>
+
+          <h2 id="petStageTitle" th:text="${pet.name}">Ember</h2>
+          <p class="pet-tagline" id="petTagline" th:text="${pet.stageTagline}">Warm and waiting to hatch.</p>
+          <p class="pet-mood-msg" id="petMoodMessage" th:text="${pet.moodMessage}">Ready whenever you are.</p>
+
+          <div class="pet-progress-block pet-health-block">
+            <div class="pet-progress-labels">
+              <span>Companion health</span>
+              <span id="petHealthPercent" th:text="|${pet.health}%|">100%</span>
+            </div>
+            <div class="pet-progress-track" id="petHealthTrack" role="progressbar" aria-label="Companion health" aria-valuemin="0" aria-valuemax="100" th:aria-valuenow="${pet.health}">
+              <div class="pet-health-fill" id="petHealthFill" th:style="|width:${pet.health}%|"></div>
+            </div>
+          </div>
+
+          <div class="pet-progress-block">
+            <div class="pet-progress-labels">
+              <span id="petNextLabel" th:text="${pet.maxStage ? 'Final evolution reached' : 'Next: ' + pet.nextStageTitle}">Next: Spark Sprout</span>
+              <span id="petProgressPercent" th:text="|${pet.stageProgressPercent}%|">0%</span>
+            </div>
+            <div class="pet-progress-track" id="petProgressTrack" role="progressbar" aria-label="Companion evolution progress" aria-valuemin="0" aria-valuemax="100" th:aria-valuenow="${pet.stageProgressPercent}">
+              <div class="pet-progress-fill" id="petProgressFill" th:style="|width:${pet.stageProgressPercent}%|"></div>
+            </div>
+            <p class="pet-muted" id="petXpDetail"
+               th:text="${pet.maxStage ? pet.currentXp + ' total XP earned' : pet.stageXpEarned + ' / ' + pet.stageXpRequired + ' XP in this stage (' + pet.currentXp + ' / ' + pet.nextStageMinXp + ' total XP)'}">0 / 50 XP</p>
+          </div>
+        </article>
+
+        <div class="pet-side-stack">
+          <article class="pet-card" aria-labelledby="petInteractTitle">
+            <div class="pet-card-head">
+              <div>
+                <p class="pet-eyebrow">Daily connection</p>
+                <h2 id="petInteractTitle">Check in with your companion</h2>
+              </div>
+              <i class="bi bi-heart" aria-hidden="true"></i>
+            </div>
+            <p class="pet-muted">Share one moment each day. Interactions are purely for warmth and never award duplicate XP.</p>
+            <div class="pet-interact-row" role="group" aria-label="Companion interactions">
+              <button type="button" class="pet-btn pet-interact-btn" data-interaction="PAT" th:disabled="${pet.interactedToday}">
+                <i class="bi bi-hand-index-thumb" aria-hidden="true"></i> Pat
+              </button>
+              <button type="button" class="pet-btn pet-btn-outline pet-interact-btn" data-interaction="PLAY" th:disabled="${pet.interactedToday}">
+                <i class="bi bi-stars" aria-hidden="true"></i> Play
+              </button>
+              <button type="button" class="pet-btn pet-btn-outline pet-interact-btn" data-interaction="ENCOURAGE" th:disabled="${pet.interactedToday}">
+                <i class="bi bi-sun" aria-hidden="true"></i> Encourage
+              </button>
+            </div>
+            <p id="petInteractStatus" class="pet-muted" role="status"
+               th:text="${pet.interactedToday ? 'You already spent time together today. Come back tomorrow!' : 'Choose one interaction for today.'}">Choose one interaction for today.</p>
+          </article>
+
+          <article class="pet-card" aria-labelledby="petRenameTitle">
+            <div class="pet-card-head">
+              <div>
+                <p class="pet-eyebrow">Personalize</p>
+                <h2 id="petRenameTitle">Name your companion</h2>
+              </div>
+              <i class="bi bi-pencil-square" aria-hidden="true"></i>
+            </div>
+            <form id="petRenameForm" class="pet-rename-form" novalidate>
+              <label for="petNameInput">Companion name (1–30 characters)</label>
+              <div class="pet-rename-row">
+                <input type="text" id="petNameInput" class="pet-input" maxlength="30" th:value="${pet.name}" autocomplete="off" aria-describedby="petRenameStatus" required>
+                <button type="submit" class="pet-btn" id="petRenameBtn">Save name</button>
+              </div>
+              <p id="petRenameStatus" class="pet-status" role="status" aria-live="polite" hidden></p>
+            </form>
+          </article>
+
+          <article class="pet-card" aria-labelledby="petStatsTitle">
+            <div class="pet-card-head">
+              <div>
+                <p class="pet-eyebrow">Journey snapshot</p>
+                <h2 id="petStatsTitle">What fuels growth</h2>
+              </div>
+              <i class="bi bi-graph-up-arrow" aria-hidden="true"></i>
+            </div>
+            <dl class="pet-stats-grid">
+              <div><dt>Total XP</dt><dd id="petStatXp" th:text="${pet.currentXp}">0</dd></div>
+              <div><dt>Level</dt><dd id="petStatLevel" th:text="${pet.level}">1</dd></div>
+              <div><dt>Streak</dt><dd id="petStatStreak" th:text="|${pet.currentStreak} ${pet.currentStreak == 1 ? 'day' : 'days'}|">0 days</dd></div>
+              <div><dt>Goals done</dt><dd id="petStatGoals" th:text="${pet.completedGoals}">0</dd></div>
+              <div><dt>Reflections</dt><dd id="petStatJournals" th:text="${pet.journalEntries}">0</dd></div>
+              <div><dt>Care days</dt><dd id="petStatInteractions" th:text="${pet.totalInteractions}">0</dd></div>
+            </dl>
+          </article>
+        </div>
+      </section>
+
+      <section class="pet-card pet-roadmap" aria-labelledby="petRoadmapTitle">
+        <div class="pet-card-head">
+          <div>
+            <p class="pet-eyebrow">Evolution path</p>
+            <h2 id="petRoadmapTitle">Stages unlocked by BetterMe XP</h2>
+          </div>
+          <i class="bi bi-award" aria-hidden="true"></i>
+        </div>
+        <ol class="pet-milestone-list" id="petMilestones">
+          <li class="pet-milestone" th:each="m : ${pet.milestones}" th:classappend="${m.current ? 'is-current' : (m.reached ? 'is-reached' : '')}">
+            <span class="pet-milestone-xp" th:text="|${m.minXp} XP|">0 XP</span>
+            <strong th:text="${m.title}">Ember Egg</strong>
+            <p th:text="${m.tagline}">Warm and waiting to hatch.</p>
+            <span class="pet-milestone-state" th:text="${m.current ? 'Current stage' : (m.reached ? 'Unlocked' : 'Locked')}">Current stage</span>
+          </li>
+        </ol>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script th:inline="javascript">
+  window.__INITIAL_PET__ = /*[[${pet}]]*/ null;
+</script>
+<script th:src="@{/js/shell.js}"></script>
+<script th:src="@{/js/pet.js(v=3)}"></script>
+</body>
+</html>
