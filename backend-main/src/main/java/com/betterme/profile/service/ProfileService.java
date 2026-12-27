@@ -3,8 +3,6 @@ package com.betterme.profile.service;
 import com.betterme.goal.model.GoalStatus;
 import com.betterme.goal.repository.GoalRepository;
 import com.betterme.journal.repository.JournalEntryRepository;
-import com.betterme.pet.dto.PetResponse;
-import com.betterme.pet.service.VirtualPetService;
 import com.betterme.prayer.repository.PrayerLogRepository;
 import com.betterme.profile.model.UserProfile;
 import com.betterme.profile.repository.UserProfileRepository;
@@ -33,16 +31,15 @@ public class ProfileService {
     private final JournalEntryRepository journals;
     private final PrayerLogRepository prayers;
     private final FriendshipRepository friends;
-    private final VirtualPetService virtualPets;
     private final EntityManager entityManager;
     private final ZoneId zone;
 
     public ProfileService(UserRepository users, UserProfileRepository profiles, GoalRepository goals,
                           JournalEntryRepository journals, PrayerLogRepository prayers,
-                          FriendshipRepository friends, VirtualPetService virtualPets, EntityManager entityManager,
+                          FriendshipRepository friends, EntityManager entityManager,
                           @Value("${betterme.profile.zone:Asia/Dhaka}") String zone) {
         this.users = users; this.profiles = profiles; this.goals = goals; this.journals = journals;
-        this.prayers = prayers; this.friends = friends; this.virtualPets = virtualPets; this.entityManager = entityManager;
+        this.prayers = prayers; this.friends = friends; this.entityManager = entityManager;
         this.zone = ZoneId.of(zone);
     }
 
@@ -88,20 +85,11 @@ public class ProfileService {
         List<Goal> recentGoals = goals.findByUserIdOrderByCreatedAtDesc(id, PageRequest.of(0, 4)).stream()
                 .map(g -> new Goal(g.getId(), g.getTitle(), g.getProgress() == null ? 0 : g.getProgress(),
                         g.getStatus().name(), g.getDeadline())).toList();
-        PetResponse petSnapshot = virtualPets.getPetSnapshot(email);
-        PetCard petCard = new PetCard(
-                petSnapshot.name(),
-                petSnapshot.stage(),
-                petSnapshot.stageTitle(),
-                petSnapshot.health(),
-                petSnapshot.moodLabel(),
-                petSnapshot.stageProgressPercent()
-        );
         return new Page(user.getFullName(), profile == null || profile.getBio() == null ? "" : profile.getBio(),
                 initials(user.getFullName()), photoUrl(profile == null ? null : profile.getPhotoUpdatedAt()), goals.countByUserId(id),
                 goals.countByUserIdAndStatus(id, GoalStatus.COMPLETED), journals.countByUserId(id),
                 friendPage.getTotalElements(), streak, activeDays, (int) Math.round(activeDays * 100.0 / 30),
-                reflectionDays, loggedPrayerDays, title, summary, recentGoals, circle, week, petCard);
+                reflectionDays, loggedPrayerDays, title, summary, recentGoals, circle, week);
     }
 
     @Transactional

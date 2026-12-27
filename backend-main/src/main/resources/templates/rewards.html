@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@1,500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-<link rel="stylesheet" th:href="@{/css/shell.css}"><link rel="stylesheet" th:href="@{/css/rewards.css(v=training-arc-6)}">
+<link rel="stylesheet" th:href="@{/css/shell.css}"><link rel="stylesheet" th:href="@{/css/rewards.css(v=training-arc-1)}">
 <meta name="_csrf" th:content="${_csrf.token}"><meta name="_csrf_header" th:content="${_csrf.headerName}">
 </head>
 <body class="rewards-body"><div class="app">
@@ -28,78 +28,13 @@
 </section>
 <section class="reward-card rewards-achievements" aria-labelledby="achievements-title"><div class="rewards-section-head"><div><p class="rewards-eyebrow">Proof of your persistence</p><h2 id="achievements-title">Milestones collected</h2></div><i class="bi bi-award" aria-hidden="true"></i></div><div id="badgesContainer" class="rewards-grid" aria-live="polite"><div class="reward-empty">Loading achievements...</div></div></section>
 <section class="reward-card rewards-history" aria-labelledby="history-title"><div class="rewards-section-head"><div><p class="rewards-eyebrow">One step at a time</p><h2 id="history-title">Your journey log</h2></div><i class="bi bi-clock-history" aria-hidden="true"></i></div><div id="historyContainer" aria-live="polite"><div class="reward-empty">Loading XP history...</div></div></section>
-<section class="reward-card rewards-leaderboard" aria-labelledby="leaderboard-title"><div class="rewards-section-head"><div><p class="rewards-eyebrow">Crew &amp; allies</p><h2 id="leaderboard-title">Friends leaderboard</h2></div><i class="bi bi-compass" aria-hidden="true"></i></div><div id="leaderboardContainer" aria-live="polite"><div class="reward-empty">Loading leaderboard...</div></div></section>
 </div>
 <aside class="rewards-secondary">
 <section class="reward-card rewards-quest" id="daily-quest" aria-labelledby="quest-title"><div class="rewards-quest-top"><span class="rewards-eyebrow">Daily quest</span><span class="rewards-xp-chip">+5 XP</span></div><div class="rewards-flame"><i class="bi bi-fire" aria-hidden="true"></i></div><div class="rewards-streak"><strong id="currentStreak">--</strong><span>day streak</span></div><h2 id="quest-title">Keep the flame alive</h2><p class="reward-muted">Show up for yourself. Check in today and take your next small step.</p><button type="button" class="reward-btn" id="dailyCheckInBtn">Check in today</button><p id="checkInMessage" class="reward-muted" role="status"></p></section>
-<section class="reward-card rewards-partner-teaser" aria-labelledby="partner-teaser-title"><div class="rewards-section-head"><div><p class="rewards-eyebrow">Better together</p><h2 id="partner-teaser-title">Your training partner</h2></div><i class="bi bi-people" aria-hidden="true"></i></div><p class="reward-muted">Even the strongest heroes have someone in their corner.</p><p class="reward-muted" id="partnerQuickStatus" role="status">Loading partner status...</p><a href="#accountability-hub" class="reward-btn reward-btn-outline rewards-teaser-link">Manage partnership <i class="bi bi-arrow-down-right" aria-hidden="true"></i></a></section>
-<section class="reward-card rewards-partner-teaser" aria-labelledby="companion-teaser-title"><div class="rewards-section-head"><div><p class="rewards-eyebrow">Virtual pet</p><h2 id="companion-teaser-title">Your companion</h2></div><i class="bi bi-heart" aria-hidden="true"></i></div><p class="reward-muted">Every XP you earn here helps your companion evolve — no decay, no pressure.</p><a th:href="@{/pet}" class="reward-btn reward-btn-outline rewards-teaser-link">Visit companion <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a></section>
+<section class="reward-card rewards-partners" aria-labelledby="partner-title"><div class="rewards-section-head"><div><p class="rewards-eyebrow">Better together</p><h2 id="partner-title">Your training partner</h2></div><i class="bi bi-people" aria-hidden="true"></i></div><p class="reward-muted">Even the strongest heroes have someone in their corner.</p><label for="partnerEmail">Invite by email</label><input type="email" id="partnerEmail" class="reward-input" placeholder="Your partner's email" autocomplete="email"><button type="button" class="reward-btn reward-btn-outline" id="invitePartnerBtn">Send invitation <i class="bi bi-arrow-up-right" aria-hidden="true"></i></button><p id="partnerMessage" class="reward-muted" role="status"></p>
+<div class="reward-subsection"><h3>Pending invitations</h3><div id="invitationsContainer"><p class="reward-muted">Loading invitations...</p></div></div>
+<div class="reward-subsection"><h3>In your corner</h3><div id="partnersContainer"><p class="reward-muted">Loading partners...</p></div></div></section>
 <p class="rewards-note">You don't need to be the best.<br><em>Just a little better than yesterday.</em></p>
-</aside></div>
-
-<section class="reward-card rewards-hub" id="accountability-hub" aria-labelledby="partner-title">
-<div class="rewards-hub-head">
-<div><p class="rewards-eyebrow">Sworn Nakama · Accountability</p><h2 id="partner-title">Stand shoulder to shoulder. Keep the flame.</h2><p class="reward-muted">Pair with one trusted friend, check in daily together, confirm each other's milestones, and keep your full shared log even if a pact ends.</p></div>
-<button type="button" class="reward-btn reward-btn-outline reward-btn-sm" id="refreshPartnerHubBtn"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Refresh</button>
-</div>
-<p id="partnerHubMessage" class="reward-status" role="status" aria-live="polite" hidden></p>
-
-<div class="rewards-hub-grid">
-<div class="rewards-hub-main">
-<div class="reward-hub-panel" aria-labelledby="active-partner-heading">
-<div class="reward-panel-head"><h3 id="active-partner-heading"><i class="bi bi-shield-check" aria-hidden="true"></i> Active partnership</h3></div>
-<div id="partnersContainer" aria-live="polite" aria-busy="true"><div class="reward-loading">Loading active partnership...</div></div>
-</div>
-
-<div class="reward-hub-panel" aria-labelledby="shared-history-heading">
-<div class="reward-panel-head"><h3 id="shared-history-heading"><i class="bi bi-calendar-check" aria-hidden="true"></i> Shared check-in history</h3></div>
-<div id="sharedHistoryContainer" aria-live="polite"><div class="reward-empty">Shared daily check-ins will appear here when you have an active partner.</div></div>
-</div>
-</div>
-
-<div class="rewards-hub-side">
-<div class="reward-hub-panel" aria-labelledby="invite-partner-heading">
-<div class="reward-panel-head"><h3 id="invite-partner-heading"><i class="bi bi-person-plus" aria-hidden="true"></i> Invite a partner</h3></div>
-<form id="invitePartnerForm" class="reward-invite-form" novalidate>
-<label for="partnerEmail">Partner's email</label>
-<input type="email" id="partnerEmail" class="reward-input" placeholder="partner@example.com" autocomplete="email" aria-describedby="partnerMessage" required>
-<button type="submit" class="reward-btn" id="invitePartnerBtn">Send invitation <i class="bi bi-arrow-up-right" aria-hidden="true"></i></button>
-<p id="partnerMessage" class="reward-status" role="status" aria-live="polite" hidden></p>
-</form>
-</div>
-
-<div class="reward-hub-panel" aria-labelledby="received-invites-heading">
-<div class="reward-panel-head"><h3 id="received-invites-heading"><i class="bi bi-envelope-arrow-down" aria-hidden="true"></i> Received invitations</h3></div>
-<div id="invitationsContainer" aria-live="polite" aria-busy="true"><div class="reward-loading">Loading received invitations...</div></div>
-</div>
-
-<div class="reward-hub-panel" aria-labelledby="sent-invites-heading">
-<div class="reward-panel-head"><h3 id="sent-invites-heading"><i class="bi bi-envelope-arrow-up" aria-hidden="true"></i> Sent invitations</h3></div>
-<div id="sentInvitationsContainer" aria-live="polite" aria-busy="true"><div class="reward-loading">Loading sent invitations...</div></div>
-</div>
-</div>
-</div>
-
-<div class="reward-hub-panel rewards-past-panel" aria-labelledby="past-partners-heading">
-<div class="reward-panel-head"><h3 id="past-partners-heading"><i class="bi bi-archive" aria-hidden="true"></i> Past partnerships &amp; preserved history</h3></div>
-<div id="pastPartnershipsContainer" aria-live="polite" aria-busy="true"><div class="reward-loading">Loading past partnerships...</div></div>
-</div>
-</section>
-
-</div></main></div>
-
-<dialog class="reward-dialog" id="endPartnershipDialog" aria-labelledby="endDialogTitle" aria-describedby="endDialogDesc">
-<div class="reward-dialog-head">
-<h2 id="endDialogTitle">End accountability partnership?</h2>
-<button type="button" class="reward-icon-btn" id="closeEndDialogBtn" aria-label="Close dialog"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
-</div>
-<p id="endDialogDesc" class="reward-muted">Your partnership with <strong id="endDialogPartnerName">your partner</strong> will be marked as ended. Neither of you will be able to submit new shared check-ins, and your shared streak summary and check-in history will remain preserved.</p>
-<p id="endDialogMessage" class="reward-status" role="alert" aria-live="assertive" hidden></p>
-<div class="reward-dialog-actions">
-<button type="button" class="reward-btn reward-btn-outline" id="cancelEndPartnershipBtn">Keep partnership</button>
-<button type="button" class="reward-btn reward-btn-danger" id="confirmEndPartnershipBtn">End partnership</button>
-</div>
-</dialog>
-
-<script th:src="@{/js/shell.js}"></script><script th:src="@{/js/rewards.js(v=training-arc-3)}"></script>
+</aside></div></div></main></div>
+<script th:src="@{/js/shell.js}"></script><script th:src="@{/js/rewards.js(v=training-arc-1)}"></script>
 </body></html>

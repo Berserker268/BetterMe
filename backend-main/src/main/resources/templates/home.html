@@ -3,14 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="_csrf" th:content="${_csrf.token}">
-  <meta name="_csrf_header" th:content="${_csrf.headerName}">
   <title>BetterMe - Home</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link rel="stylesheet" th:href="@{/css/style.css}">
   <link rel="stylesheet" th:href="@{/css/shell.css}">
-  <link rel="stylesheet" th:href="@{/css/app.css(v=dashboard-5)}">
+  <link rel="stylesheet" th:href="@{/css/app.css(v=live-home-1)}">
 </head>
 <body class="app-body">
 <div class="app">
@@ -33,25 +31,17 @@
         <div class="box">
           <h2>Your Progress</h2>
           <div class="progress-body">
-            <div class="home-ring-wrap"><div class="ring" id="home-goal-ring" th:style="|--p:${dashboard.goalProgress}%|" role="progressbar" aria-label="Average progress across your goals" aria-valuemin="0" aria-valuemax="100" th:aria-valuenow="${dashboard.goalProgress}"><span id="home-goal-percent" th:text="|${dashboard.goalProgress}%|">0%</span></div><a th:href="@{/goals}" id="home-goal-caption" class="muted" th:text="${dashboard.goalCount == 0 ? 'Set your first goal' : dashboard.completedGoalCount + ' of ' + dashboard.goalCount + ' goals completed'}">Average goal progress</a></div>
+            <div class="home-ring-wrap"><div class="ring" id="home-goal-ring" th:style="|--p:${dashboard.goalProgress}%|" role="progressbar" aria-label="Average progress across your goals" aria-valuemin="0" aria-valuemax="100" th:aria-valuenow="${dashboard.goalProgress}"><span id="home-goal-percent" th:text="|${dashboard.goalProgress}%|">0%</span></div><a th:href="@{/goals}" id="home-goal-caption" class="muted" th:text="${dashboard.goalCount == 0 ? 'Set your first goal' : 'Average goal progress'}">Average goal progress</a></div>
             <div class="stat-list">
-              <div class="stat-item"><i class="bi bi-graph-up-arrow" aria-hidden="true"></i><div><b id="home-xp" th:text="|${dashboard.xp} XP|">0 XP</b><span class="muted" id="home-level" th:text="|Level ${dashboard.level}|">Level 1</span></div></div>
-              <div class="stat-item"><i class="bi bi-trophy" aria-hidden="true"></i><div><b id="home-best-streak" th:text="|${dashboard.bestStreak} ${dashboard.bestStreak == 1 ? 'day' : 'days'}|">0 days</b><span class="muted">Best check-in streak</span></div></div>
-              <div class="stat-item"><i class="bi bi-star-fill" aria-hidden="true"></i><div><b id="home-badges" th:text="${dashboard.badges}">0</b><span class="muted">Badges earned</span></div></div>
+              <div class="stat-item"><i class="bi bi-graph-up-arrow"></i><div><b id="home-xp" th:text="|${dashboard.xp} XP|">0 XP</b><span class="muted" id="home-level" th:text="|Level ${dashboard.level}|">Level 1</span></div></div>
+              <div class="stat-item"><i class="bi bi-trophy"></i><div><b id="home-best-streak" th:text="|${dashboard.bestStreak} ${dashboard.bestStreak == 1 ? 'day' : 'days'}|">0 days</b><span class="muted">Best check-in streak</span></div></div>
+              <div class="stat-item"><i class="bi bi-star-fill"></i><div><b id="home-badges" th:text="${dashboard.badges}">0</b><span class="muted">Badges earned</span></div></div>
             </div>
           </div>
         </div>
 
         <div class="box">
           <div class="box-head"><h2>Today's checklist</h2><a th:href="@{/profile#insights}">Overview →</a></div>
-          <div class="home-bty-strip" id="home-bty-strip">
-            <div>
-              <span class="muted">Better Than Yesterday</span>
-              <strong id="home-bty-score" th:text="|${dashboard.betterThanYesterday.todayScore} / 100|">0 / 100</strong>
-            </div>
-            <span class="home-pill" th:classappend="${dashboard.betterThanYesterday.delta > 0 ? 'is-done' : ''}" id="home-bty-delta" th:text="${dashboard.betterThanYesterday.delta > 0 ? '+' + dashboard.betterThanYesterday.delta + ' vs yesterday' : (dashboard.betterThanYesterday.delta == 0 ? 'Even' : dashboard.betterThanYesterday.delta + ' vs yesterday')}">Even</span>
-          </div>
-          <p class="muted home-bty-note" id="home-bty-summary" th:text="${dashboard.betterThanYesterday.summary}">Take one small step today to beat yesterday.</p>
           <div id="home-tasks"><a class="task" th:each="task : ${dashboard.tasks}" th:classappend="${task.done} ? 'done'" th:href="${task.link}"><i class="bi" th:classappend="${task.done} ? 'bi-check-circle' : 'bi-circle'" aria-hidden="true"></i><span class="name"><span th:text="${task.title}">Task</span><small th:text="${task.label}"></small></span><span class="badge" th:if="${task.done}">Done</span></a></div>
         </div>
 
@@ -64,14 +54,14 @@
 
     <section class="row2">
       <div class="box">
-        <div class="box-head"><h2>Streak &amp; Rewards</h2><a th:href="@{/rewards}">Open Progress →</a></div>
+        <h2>Streak & Rewards</h2>
         <div class="rewards-body">
           <div class="r-streak">
-            <i class="bi bi-fire big-icon" aria-hidden="true"></i>
+            <i class="bi bi-fire big-icon"></i>
             <div><div class="big-text" id="home-current-streak" th:text="|${dashboard.streak} ${dashboard.streak == 1 ? 'day' : 'days'}|">0 days</div><span class="muted">Current streak</span></div>
           </div>
           <div class="r-level">
-            <i class="bi bi-trophy trophy-sq" aria-hidden="true"></i>
+            <i class="bi bi-trophy trophy-sq"></i>
             <div class="level-info">
               <div class="level-title" id="home-reward-level" th:text="|Level ${dashboard.level}|">Level 1</div>
               <span class="muted" id="home-level-fraction" th:text="|${dashboard.levelEarned} / ${dashboard.levelRequired} XP|">0 / 100 XP</span>
@@ -83,134 +73,31 @@
             <div class="next-xp"><i class="bi bi-gift" aria-hidden="true"></i><span id="home-next-xp" th:text="|${dashboard.nextLevelRemaining} XP|">100 XP</span></div>
           </div>
         </div>
-        <div class="home-card-footer">
-          <div class="home-badge-strip" id="home-recent-badges" aria-label="Recent badges">
-            <span class="home-chip" th:each="b : ${dashboard.recentBadges}"><i class="bi" th:classappend="${b.icon != null ? b.icon : 'bi-award-fill'}" aria-hidden="true"></i> <span th:text="${b.name}">Badge</span></span>
-            <span class="muted" th:if="${#lists.isEmpty(dashboard.recentBadges)}">Earn badges by staying consistent.</span>
-          </div>
-          <button type="button" class="home-action-btn" id="home-daily-checkin-btn" th:disabled="${dashboard.checkedInToday}" th:text="${dashboard.checkedInToday ? 'Checked in today' : 'Check in (+5 XP)'}">Check in (+5 XP)</button>
-        </div>
-        <p id="home-checkin-status" class="home-inline-status" role="status" aria-live="polite" hidden></p>
-      </div>
-
-      <div class="box home-pet-card">
-        <div class="box-head"><h2>Your Companion</h2><a th:href="@{/pet}">Visit →</a></div>
-        <div class="home-pet-body">
-          <div class="home-pet-emblem" id="home-pet-emblem" th:data-stage="${dashboard.pet.stage}" aria-hidden="true"></div>
-          <div class="home-pet-info">
-            <div class="home-pet-title-row">
-              <strong id="home-pet-name" th:text="${dashboard.pet.name}">Ember</strong>
-              <span class="home-pill" id="home-pet-mood" th:text="${dashboard.pet.moodLabel}">Resting</span>
-            </div>
-            <span class="muted" id="home-pet-stage" th:text="${dashboard.pet.stageTitle}">Ember Egg</span>
-            <div class="bar home-pet-bar" id="home-pet-track" role="progressbar" aria-label="Companion evolution progress" aria-valuemin="0" aria-valuemax="100" th:aria-valuenow="${dashboard.pet.progressPercent}"><span id="home-pet-fill" th:style="|width:${dashboard.pet.progressPercent}%|"></span></div>
-            <span class="muted home-pet-meta" id="home-pet-next" th:text="${dashboard.pet.maxStage ? 'Final evolution reached' : dashboard.pet.progressPercent + '% toward ' + dashboard.pet.nextStageTitle}">0% toward Spark Sprout</span>
-          </div>
-        </div>
-        <div class="home-card-footer">
-          <span class="muted" id="home-pet-care" th:text="|Health ${dashboard.pet.health}% · ${dashboard.pet.interactedToday ? 'Visited today' : 'Ready for a daily greeting'}|">Health 100% · Ready for a daily greeting</span>
-          <a class="home-link-pill" th:href="@{/pet}">Spend time →</a>
-        </div>
-      </div>
-    </section>
-
-    <section class="row2 home-row-mid">
-      <div class="box home-partner-card">
-        <div class="box-head"><h2>Accountability Partner</h2><a th:href="@{/rewards#accountability-hub}">Manage →</a></div>
-        <div id="home-partner-body" aria-live="polite">
-          <div th:if="${dashboard.partner.hasActivePartner}">
-            <div class="home-partner-top">
-              <div>
-                <strong id="home-partner-name" th:text="${dashboard.partner.partnerName}">Partner</strong>
-                <span class="muted" id="home-partner-streak" th:text="|${dashboard.partner.sharedStreak} ${dashboard.partner.sharedStreak == 1 ? 'day' : 'days'} shared streak (best ${dashboard.partner.longestSharedStreak})|">0 days shared streak</span>
-              </div>
-              <span class="home-pill" th:classappend="${dashboard.partner.bothCheckedInToday ? 'is-done' : ''}" id="home-partner-badge" th:text="${dashboard.partner.bothCheckedInToday ? 'Both done' : (dashboard.partner.viewerCheckedInToday ? 'Waiting' : 'Active')}">Active</span>
-            </div>
-            <div class="home-partner-pills">
-              <span class="home-check-tag" th:classappend="${dashboard.partner.viewerCheckedInToday ? 'is-done' : ''}"><i class="bi" th:classappend="${dashboard.partner.viewerCheckedInToday ? 'bi-check-circle-fill' : 'bi-clock'}" aria-hidden="true"></i> <span th:text="${dashboard.partner.viewerCheckedInToday ? 'You checked in' : 'You: pending'}">You: pending</span></span>
-              <span class="home-check-tag" th:classappend="${dashboard.partner.partnerCheckedInToday ? 'is-done' : ''}"><i class="bi" th:classappend="${dashboard.partner.partnerCheckedInToday ? 'bi-check-circle-fill' : 'bi-clock'}" aria-hidden="true"></i> <span th:text="${dashboard.partner.partnerCheckedInToday ? 'Partner checked in' : 'Partner: pending'}">Partner: pending</span></span>
-            </div>
-            <div class="home-card-footer">
-              <a class="muted" th:href="@{/rewards#accountability-hub}">View history</a>
-              <button type="button" class="home-action-btn" id="home-partner-checkin-btn" th:data-partnership-id="${dashboard.partner.partnershipId}" th:disabled="${dashboard.partner.viewerCheckedInToday}" th:text="${dashboard.partner.viewerCheckedInToday ? 'Checked in together' : 'Shared check-in'}">Shared check-in</button>
-            </div>
-          </div>
-          <div th:unless="${dashboard.partner.hasActivePartner}" class="home-partner-empty">
-            <p class="home-empty" th:text="${dashboard.partner.pendingReceivedInvites > 0 ? 'You have ' + dashboard.partner.pendingReceivedInvites + ' pending partner invitation(s).' : (dashboard.partner.pendingSentInvites > 0 ? 'Waiting for a reply on ' + dashboard.partner.pendingSentInvites + ' sent invitation(s).' : 'No active partner yet. Build a shared daily streak with someone you trust.')}">No active partner yet.</p>
-            <a class="home-link-pill" th:href="@{/rewards#accountability-hub}">Find a partner →</a>
-          </div>
-        </div>
-        <p id="home-partner-status" class="home-inline-status" role="status" aria-live="polite" hidden></p>
-      </div>
-
-      <div class="box home-snapshot-card">
-        <div class="box-head"><h2>Daily Snapshot</h2><a th:href="@{/profile#insights}">Insights →</a></div>
-        <div class="home-snapshot-grid" id="home-snapshot-grid">
-          <a class="home-snap-tile" th:href="@{/journal}">
-            <i class="bi bi-journal-text" aria-hidden="true"></i>
-            <strong id="home-journal-status" th:text="${dashboard.journal.writtenToday ? 'Written today' : 'Not written yet'}">Not written yet</strong>
-            <span class="muted" id="home-journal-count" th:text="|${dashboard.journal.totalEntries} total (private)|">0 total (private)</span>
-          </a>
-          <a class="home-snap-tile" th:href="@{/fitness}">
-            <i class="bi bi-heart-pulse" aria-hidden="true"></i>
-            <strong id="home-fitness-count" th:text="|${dashboard.fitness.workoutsLast7Days} ${dashboard.fitness.workoutsLast7Days == 1 ? 'workout' : 'workouts'}|">0 workouts</strong>
-            <span class="muted" id="home-fitness-meta" th:text="|${dashboard.fitness.minutesLast7Days} min · last 7 days|">0 min · last 7 days</span>
-          </a>
-          <a class="home-snap-tile" th:href="@{/prayer}">
-            <i class="bi bi-moon-stars" aria-hidden="true"></i>
-            <strong id="home-prayers-today" th:text="|${dashboard.prayersLoggedToday} logged|">0 logged</strong>
-            <span class="muted">Prayers today</span>
-          </a>
-          <a class="home-snap-tile" th:href="@{/notifications}">
-            <i class="bi bi-bell" aria-hidden="true"></i>
-            <strong id="home-unread-notifs" th:text="|${dashboard.unreadNotifications} unread|">0 unread</strong>
-            <span class="muted">Reminders &amp; alerts</span>
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <section class="row3">
-      <div class="box recent">
-        <div class="box-head"><h2>Your Recent Activity</h2><a class="btn-outline" th:href="@{/rewards}">View Progress →</a></div>
-        <div id="home-activities"><p class="home-empty" th:if="${#lists.isEmpty(dashboard.activities)}">Your journey starts here. <a th:href="@{/rewards}">Check in today</a> to take the first step.</p><a class="activity" th:each="activity : ${dashboard.activities}" th:href="${activity.link}"><i class="bi" th:classappend="|bi-${activity.icon}|" aria-hidden="true"></i><span class="what" th:text="${activity.text}"></span><span class="muted" th:text="${activity.time}"></span></a></div>
-      </div>
-
-      <div class="box prayer">
-        <div class="box-head"><h2>Prayer</h2><a th:href="@{/prayer}">View all →</a></div>
-        <div class="prayer-body" aria-live="polite">
-          <i class="bi bi-moon-stars" aria-hidden="true"></i>
-          <div>
-            <span class="muted">Next prayer</span>
-            <div class="prayer-name" id="home-prayer-name">Loading...</div>
-            <span class="muted" id="home-prayer-time">Checking prayer times...</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="row2 home-row-bottom">
-      <div class="box">
-        <div class="box-head"><h2>Today's Priorities</h2><a th:href="@{/goals}">Manage goals →</a></div>
-        <div id="home-priority-goals">
-          <p class="home-empty" th:if="${#lists.isEmpty(dashboard.priorityGoals)}">No active goals yet. <a th:href="@{/goals}">Create your first goal</a> to track milestones.</p>
-          <a class="home-goal-row" th:each="g : ${dashboard.priorityGoals}" th:href="@{/goals}">
-            <div class="home-goal-top">
-              <strong th:text="${g.title}">Goal</strong>
-              <span class="home-goal-due" th:classappend="${g.overdue ? 'is-overdue' : ''}" th:text="${g.dueLabel}">Due today</span>
-            </div>
-            <div class="home-goal-bar-wrap">
-              <div class="bar"><span th:style="|width:${g.progress}%|"></span></div>
-              <span class="muted" th:text="|${g.progress}%|">0%</span>
-            </div>
-          </a>
-        </div>
       </div>
 
       <div class="box">
         <div class="box-head"><h2>Friends Activity</h2><a th:href="@{/social}">View all →</a></div>
         <div id="home-friends"><p class="home-empty" th:if="${#lists.isEmpty(dashboard.friends)}">No shared updates yet. <a th:href="@{/social}">Find friends on Social</a>.</p><a class="friend" th:each="friend : ${dashboard.friends}" th:href="@{/social}"><span class="avatar home-friend-avatar"><img th:if="${friend.photoUrl != null}" th:src="${friend.photoUrl}" alt=""><span th:unless="${friend.photoUrl != null}" th:text="${friend.initials}"></span></span><span class="text"><b th:text="${friend.name}"></b><span class="home-friend-preview" th:text="${friend.text}"></span></span><span class="muted" th:text="${friend.time}"></span></a></div>
       </div>
+    </section>
+
+    <section class="row3">
+        <div class="box recent">
+            <div class="box-head"><h2>Your Recent Activity</h2><a class="btn-outline" th:href="@{/rewards}">View Progress →</a></div>
+            <div id="home-activities"><p class="home-empty" th:if="${#lists.isEmpty(dashboard.activities)}">Your journey starts here. <a th:href="@{/rewards}">Check in today</a> to take the first step.</p><a class="activity" th:each="activity : ${dashboard.activities}" th:href="${activity.link}"><i class="bi" th:classappend="|bi-${activity.icon}|" aria-hidden="true"></i><span class="what" th:text="${activity.text}"></span><span class="muted" th:text="${activity.time}"></span></a></div>
+        </div>
+        
+        <div class="box prayer">
+            <div class="box-head"><h2>Prayer</h2><a th:href="@{/prayer}">View all →</a></div>
+            <div class="prayer-body" aria-live="polite">
+                <i class="bi bi-moon-stars"></i>
+                <div>
+                    <span class="muted">Next prayer</span>
+                    <div class="prayer-name" id="home-prayer-name">Loading...</div>
+                    <span class="muted" id="home-prayer-time">Checking prayer times...</span>
+                </div>
+            </div>
+        </div>
     </section>
 
   </main>
@@ -223,6 +110,6 @@
 </script>
 <script th:src="@{/js/shell.js}"></script>
 <script th:src="@{/js/home-prayer.js(v=1)}"></script>
-<script th:src="@{/js/home-dashboard.js(v=dashboard-3)}"></script>
+<script th:src="@{/js/home-dashboard.js(v=1)}"></script>
 </body>
 </html>

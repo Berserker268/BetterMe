@@ -1,21 +1,18 @@
 
 package com.betterme.rewards.dto;
 
-import jakarta.validation.constraints.NotNull;
-
 public class PartnershipDecisionRequest {
 
-    @NotNull(message = "Decision is required.")
-    private Boolean accept;
+    private boolean accept;
 
     public PartnershipDecisionRequest() {
     }
 
-    public Boolean getAccept() {
+    public boolean isAccept() {
         return accept;
     }
 
-    public void setAccept(Boolean accept) {
+    public void setAccept(boolean accept) {
         this.accept = accept;
     }
 }
