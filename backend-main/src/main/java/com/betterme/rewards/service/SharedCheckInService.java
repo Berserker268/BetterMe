@@ -1,470 +1,175 @@
 package com.betterme.rewards.service;
 
-import com.betterme.notification.model.NotificationType;
-import com.betterme.notification.service.NotificationService;
-import com.betterme.rewards.dto.SharedCheckInHistoryItemResponse;
 import com.betterme.rewards.dto.SharedCheckInResponse;
-import com.betterme.rewards.model.AccountabilityPartnership;
-import com.betterme.rewards.model.CheckInVerificationStatus;
-import com.betterme.rewards.model.PartnershipCheckIn;
-import com.betterme.rewards.model.PartnershipProgress;
-import com.betterme.rewards.model.PartnershipStatus;
-import com.betterme.rewards.repository.AccountabilityPartnershipRepository;
-import com.betterme.rewards.repository.PartnershipCheckInRepository;
-import com.betterme.rewards.repository.PartnershipProgressRepository;
+import com.betterme.rewards.model.*;
+import com.betterme.rewards.repository.*;
+
 import com.betterme.user.User;
 import com.betterme.user.UserRepository;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.http.HttpStatus;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
 
 @Service
 public class SharedCheckInService {
 
-    private static final int DEFAULT_HISTORY_LIMIT = 60;
-    private static final int MAX_HISTORY_LIMIT = 180;
-
     private final PartnershipProgressRepository progressRepository;
-    private final PartnershipCheckInRepository checkInRepository;
     private final AccountabilityPartnershipRepository partnershipRepository;
     private final UserRepository userRepository;
-    private final NotificationService notificationService;
 
     public SharedCheckInService(
             PartnershipProgressRepository progressRepository,
-            PartnershipCheckInRepository checkInRepository,
             AccountabilityPartnershipRepository partnershipRepository,
-            UserRepository userRepository,
-            NotificationService notificationService) {
+            UserRepository userRepository) {
 
         this.progressRepository = progressRepository;
-        this.checkInRepository = checkInRepository;
         this.partnershipRepository = partnershipRepository;
         this.userRepository = userRepository;
-        this.notificationService = notificationService;
     }
 
     @Transactional
     public SharedCheckInResponse checkIn(Long partnershipId, String email) {
-        User user = findUser(email);
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("User not found."));
 
         AccountabilityPartnership partnership =
-                partnershipRepository.findByIdForUpdate(partnershipId)
+                partnershipRepository.findById(partnershipId)
                         .orElseThrow(() ->
-                                new ResponseStatusException(HttpStatus.NOT_FOUND, "Partnership not found."));
-
-        boolean isRequester = requireMembership(partnership, user);
+                                new IllegalArgumentException("Partnership not found."));
 
         if (partnership.getStatus() != PartnershipStatus.ACCEPTED) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Partnership is not active."
-            );
+            throw new IllegalArgumentException("Partnership is not active.");
         }
 
-        // Uses JVM default timezone to stay consistent with XpService and HomeService.
-        // Limitation: partners in different timezones share the server's calendar day boundary.
-        LocalDate today = LocalDate.now();
+        boolean isRequester =
+                partnership.getRequester().getId().equals(user.getId());
+
+        boolean isRecipient =
+                partnership.getRecipient().getId().equals(user.getId());
+
+        if (!isRequester && !isRecipient) {
+            throw new IllegalArgumentException(
+                    "You are not part of this partnership.");
+        }
 
         PartnershipProgress progress =
                 progressRepository.findByPartnershipId(partnershipId)
                         .orElseGet(() -> {
-                            PartnershipProgress newProgress = new PartnershipProgress();
+                            PartnershipProgress newProgress =
+                                    new PartnershipProgress();
                             newProgress.setPartnership(partnership);
                             return newProgress;
                         });
 
-        boolean isLegacyToday = today.equals(progress.getCheckInDate());
-        boolean alreadyInLog = checkInRepository.existsByPartnershipIdAndUserIdAndCheckInDate(
-                partnershipId, user.getId(), today);
-        boolean alreadyInLegacy = isLegacyToday
-                && (isRequester ? progress.isRequesterCheckedIn() : progress.isRecipientCheckedIn());
+        LocalDate today = LocalDate.now();
 
-        if (alreadyInLog || alreadyInLegacy) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "You have already checked in today for this partnership."
-            );
+        if (progress.getCheckInDate() == null
+                || !today.equals(progress.getCheckInDate())) {
+
+            progress.setCheckInDate(today);
+            progress.setRequesterCheckedIn(false);
+            progress.setRecipientCheckedIn(false);
         }
 
-        PartnershipCheckIn entry = new PartnershipCheckIn();
-        entry.setPartnership(partnership);
-        entry.setUser(user);
-        entry.setCheckInDate(today);
-        entry.setCheckedInAt(LocalDateTime.now());
-        entry.setVerificationStatus(CheckInVerificationStatus.PENDING);
-        checkInRepository.saveAndFlush(entry);
-
-        List<PartnershipCheckIn> todayEntries =
-                checkInRepository.findByPartnershipIdAndCheckInDate(partnershipId, today);
-
-        boolean requesterCheckedIn = (isLegacyToday && progress.isRequesterCheckedIn()) || isRequester;
-        boolean recipientCheckedIn = (isLegacyToday && progress.isRecipientCheckedIn()) || !isRequester;
-        PartnershipCheckIn requesterRow = null;
-        PartnershipCheckIn recipientRow = null;
-
-        Long requesterId = partnership.getRequester().getId();
-        for (PartnershipCheckIn row : todayEntries) {
-            if (row.getUser().getId().equals(requesterId)) {
-                requesterCheckedIn = true;
-                requesterRow = row;
-            } else {
-                recipientCheckedIn = true;
-                recipientRow = row;
-            }
-        }
-
-        progress.setCheckInDate(today);
-        progress.setRequesterCheckedIn(requesterCheckedIn);
-        progress.setRecipientCheckedIn(recipientCheckedIn);
-
-        int currentStreak = safeInt(progress.getCurrentStreak());
-        int longestStreak = safeInt(progress.getLongestStreak());
-
-        if (requesterCheckedIn && recipientCheckedIn && !today.equals(progress.getLastCheckInDate())) {
-            LocalDate yesterday = today.minusDays(1);
-            currentStreak = yesterday.equals(progress.getLastCheckInDate())
-                    ? currentStreak + 1
-                    : 1;
-            if (currentStreak > longestStreak) {
-                longestStreak = currentStreak;
-            }
-            progress.setCurrentStreak(currentStreak);
-            progress.setLongestStreak(longestStreak);
-            progress.setLastCheckInDate(today);
+        if (isRequester) {
+            progress.setRequesterCheckedIn(true);
         } else {
-            progress.setCurrentStreak(currentStreak);
-            progress.setLongestStreak(longestStreak);
+            progress.setRecipientCheckedIn(true);
+        }
+
+        if (progress.isRequesterCheckedIn()
+                && progress.isRecipientCheckedIn()
+                && !today.equals(progress.getLastCheckInDate())) {
+
+            LocalDate yesterday = today.minusDays(1);
+
+            if (yesterday.equals(progress.getLastCheckInDate())) {
+                progress.setCurrentStreak(
+                        progress.getCurrentStreak() + 1);
+            } else {
+                progress.setCurrentStreak(1);
+            }
+
+            if (progress.getCurrentStreak()
+                    > progress.getLongestStreak()) {
+
+                progress.setLongestStreak(
+                        progress.getCurrentStreak());
+            }
+
+            progress.setLastCheckInDate(today);
         }
 
         progressRepository.save(progress);
 
-        PartnershipCheckIn viewerRow = isRequester ? requesterRow : recipientRow;
-        PartnershipCheckIn partnerRow = isRequester ? recipientRow : requesterRow;
-
         return new SharedCheckInResponse(
-                partnershipId,
-                partnership.getStatus().name(),
-                today,
-                currentStreak,
-                longestStreak,
+                progress.getCurrentStreak(),
+                progress.getLongestStreak(),
                 progress.getLastCheckInDate(),
-                requesterCheckedIn,
-                recipientCheckedIn,
-                isRequester ? requesterCheckedIn : recipientCheckedIn,
-                viewerRow == null ? null : viewerRow.getCheckedInAt(),
-                isRequester ? recipientCheckedIn : requesterCheckedIn,
-                partnerRow == null ? null : partnerRow.getCheckedInAt(),
-                partnerRow == null ? null : partnerRow.getId(),
-                partnerRow == null ? null : partnerRow.getVerificationStatus().name(),
-                partnerRow == null ? null : partnerRow.getVerificationNote()
+                progress.isRequesterCheckedIn(),
+                progress.isRecipientCheckedIn()
         );
     }
-
     @Transactional(readOnly = true)
-    public SharedCheckInResponse getCheckInStatus(Long partnershipId, String email) {
-        User user = findUser(email);
+public SharedCheckInResponse getCheckInStatus(
+        Long partnershipId, String email) {
 
-        AccountabilityPartnership partnership =
-                partnershipRepository.findById(partnershipId)
-                        .orElseThrow(() ->
-                                new ResponseStatusException(HttpStatus.NOT_FOUND, "Partnership not found."));
+    User user = userRepository.findByEmail(email)
+            .orElseThrow(() ->
+                    new IllegalArgumentException("User not found."));
 
-        boolean isRequester = requireMembership(partnership, user);
+    AccountabilityPartnership partnership =
+            partnershipRepository.findById(partnershipId)
+                    .orElseThrow(() ->
+                            new IllegalArgumentException("Partnership not found."));
 
-        if (partnership.getStatus() != PartnershipStatus.ACCEPTED
-                && partnership.getStatus() != PartnershipStatus.ENDED) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Partnership is not active."
-            );
-        }
+    boolean isRequester =
+            partnership.getRequester().getId().equals(user.getId());
 
-        LocalDate today = LocalDate.now();
-        PartnershipProgress progress =
-                progressRepository.findByPartnershipId(partnershipId)
-                        .orElse(null);
+    boolean isRecipient =
+            partnership.getRecipient().getId().equals(user.getId());
 
-        List<PartnershipCheckIn> todayEntries =
-                checkInRepository.findByPartnershipIdAndCheckInDate(partnershipId, today);
+    if (!isRequester && !isRecipient) {
+        throw new IllegalArgumentException(
+                "You are not part of this partnership.");
+    }
 
-        boolean isLegacyToday = progress != null && today.equals(progress.getCheckInDate());
-        boolean requesterCheckedIn = isLegacyToday && progress.isRequesterCheckedIn();
-        boolean recipientCheckedIn = isLegacyToday && progress.isRecipientCheckedIn();
-        PartnershipCheckIn requesterRow = null;
-        PartnershipCheckIn recipientRow = null;
+    if (partnership.getStatus() != PartnershipStatus.ACCEPTED) {
+        throw new IllegalArgumentException(
+                "Partnership is not active.");
+    }
 
-        Long requesterId = partnership.getRequester().getId();
-        for (PartnershipCheckIn row : todayEntries) {
-            if (row.getUser().getId().equals(requesterId)) {
-                requesterCheckedIn = true;
-                requesterRow = row;
-            } else {
-                recipientCheckedIn = true;
-                recipientRow = row;
-            }
-        }
+    PartnershipProgress progress =
+            progressRepository.findByPartnershipId(partnershipId)
+                    .orElse(null);
 
-        int currentStreak = progress == null ? 0 : safeInt(progress.getCurrentStreak());
-        int longestStreak = progress == null ? 0 : safeInt(progress.getLongestStreak());
-        LocalDate lastCheckInDate = progress == null ? null : progress.getLastCheckInDate();
-
-        if (partnership.getStatus() == PartnershipStatus.ACCEPTED
-                && lastCheckInDate != null
-                && lastCheckInDate.isBefore(today.minusDays(1))) {
-            currentStreak = 0;
-        }
-
-        PartnershipCheckIn viewerRow = isRequester ? requesterRow : recipientRow;
-        PartnershipCheckIn partnerRow = isRequester ? recipientRow : requesterRow;
-
+    if (progress == null) {
         return new SharedCheckInResponse(
-                partnershipId,
-                partnership.getStatus().name(),
-                today,
-                currentStreak,
-                longestStreak,
-                lastCheckInDate,
-                requesterCheckedIn,
-                recipientCheckedIn,
-                isRequester ? requesterCheckedIn : recipientCheckedIn,
-                viewerRow == null ? null : viewerRow.getCheckedInAt(),
-                isRequester ? recipientCheckedIn : requesterCheckedIn,
-                partnerRow == null ? null : partnerRow.getCheckedInAt(),
-                partnerRow == null ? null : partnerRow.getId(),
-                partnerRow == null ? null : partnerRow.getVerificationStatus().name(),
-                partnerRow == null ? null : partnerRow.getVerificationNote()
+                0, 0, null, false, false
         );
     }
 
-    @Transactional
-    public SharedCheckInHistoryItemResponse reviewPartnerCheckIn(
-            Long partnershipId,
-            Long checkInId,
-            String email,
-            String rawAction,
-            String rawNote) {
+  LocalDate today = LocalDate.now();
 
-        User caller = findUser(email);
+boolean isToday = today.equals(progress.getCheckInDate());
 
-        AccountabilityPartnership partnership =
-                partnershipRepository.findByIdForUpdate(partnershipId)
-                        .orElseThrow(() ->
-                                new ResponseStatusException(HttpStatus.NOT_FOUND, "Partnership not found."));
+int currentStreak = progress.getCurrentStreak();
 
-        boolean isRequester = requireMembership(partnership, caller);
+if (progress.getLastCheckInDate() != null
+        && progress.getLastCheckInDate().isBefore(today.minusDays(1))) {
+    currentStreak = 0;
+}
 
-        if (partnership.getStatus() != PartnershipStatus.ACCEPTED) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Only active partnership check-ins can be reviewed."
-            );
-        }
-
-        PartnershipCheckIn target = checkInRepository.findByIdAndPartnershipId(checkInId, partnershipId)
-                .orElseThrow(() ->
-                        new ResponseStatusException(HttpStatus.NOT_FOUND, "Check-in record not found."));
-
-        if (target.getUser().getId().equals(caller.getId())) {
-            throw new ResponseStatusException(
-                    HttpStatus.FORBIDDEN,
-                    "You can only confirm or question your partner's check-ins."
-            );
-        }
-
-        CheckInVerificationStatus status = parseVerificationAction(rawAction);
-        String cleanNote = rawNote == null || rawNote.isBlank() ? null : rawNote.trim();
-        if (cleanNote != null && cleanNote.length() > 200) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Keep your note under 200 characters.");
-        }
-
-        target.setVerificationStatus(status);
-        target.setVerifiedBy(caller);
-        target.setVerifiedAt(LocalDateTime.now());
-        target.setVerificationNote(cleanNote);
-        checkInRepository.save(target);
-
-        String message = status == CheckInVerificationStatus.CONFIRMED
-                ? caller.getFullName() + " confirmed your check-in for " + target.getCheckInDate() + "."
-                : caller.getFullName() + " asked a question about your check-in for " + target.getCheckInDate()
-                        + (cleanNote != null ? ": " + cleanNote : ".");
-
-        notificationService.createNotification(
-                target.getUser(),
-                NotificationType.STREAK,
-                message,
-                "/rewards#accountability-hub"
-        );
-
-        Long viewerId = isRequester
-                ? partnership.getRequester().getId()
-                : partnership.getRecipient().getId();
-        List<PartnershipCheckIn> sameDay =
-                checkInRepository.findByPartnershipIdAndCheckInDate(partnershipId, target.getCheckInDate());
-        PartnershipCheckIn viewerRow = null;
-        for (PartnershipCheckIn row : sameDay) {
-            if (row.getUser().getId().equals(viewerId)) {
-                viewerRow = row;
-            }
-        }
-
-        return new SharedCheckInHistoryItemResponse(
-                target.getCheckInDate(),
-                viewerRow == null ? null : viewerRow.getId(),
-                viewerRow != null,
-                viewerRow == null ? null : viewerRow.getCheckedInAt(),
-                viewerRow == null ? null : viewerRow.getVerificationStatus().name(),
-                viewerRow == null ? null : viewerRow.getVerificationNote(),
-                target.getId(),
-                true,
-                target.getCheckedInAt(),
-                target.getVerificationStatus().name(),
-                target.getVerificationNote()
-        );
-    }
-
-    @Transactional(readOnly = true)
-    public List<SharedCheckInHistoryItemResponse> getCheckInHistory(
-            Long partnershipId,
-            String email,
-            int limit) {
-
-        User user = findUser(email);
-
-        AccountabilityPartnership partnership =
-                partnershipRepository.findById(partnershipId)
-                        .orElseThrow(() ->
-                                new ResponseStatusException(HttpStatus.NOT_FOUND, "Partnership not found."));
-
-        boolean isRequester = requireMembership(partnership, user);
-
-        if (partnership.getStatus() != PartnershipStatus.ACCEPTED
-                && partnership.getStatus() != PartnershipStatus.ENDED) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Partnership is not active."
-            );
-        }
-
-        int clampedLimit = limit <= 0 ? DEFAULT_HISTORY_LIMIT : Math.min(limit, MAX_HISTORY_LIMIT);
-
-        List<LocalDate> dates = checkInRepository.findDistinctDatesByPartnershipIdDesc(
-                partnershipId,
-                PageRequest.of(0, clampedLimit)
-        );
-
-        if (dates.isEmpty()) {
-            return List.of();
-        }
-
-        List<PartnershipCheckIn> rows =
-                checkInRepository.findByPartnershipIdAndCheckInDateInOrderByCheckInDateDescCheckedInAtAscIdAsc(
-                        partnershipId,
-                        dates
-                );
-
-        Map<LocalDate, DayAccumulator> byDate = new LinkedHashMap<>();
-        for (LocalDate date : dates) {
-            byDate.put(date, new DayAccumulator());
-        }
-
-        Long viewerId = isRequester
-                ? partnership.getRequester().getId()
-                : partnership.getRecipient().getId();
-
-        for (PartnershipCheckIn row : rows) {
-            DayAccumulator day = byDate.get(row.getCheckInDate());
-            if (day == null) {
-                continue;
-            }
-            if (row.getUser().getId().equals(viewerId)) {
-                day.viewerCheckInId = row.getId();
-                day.viewerCheckedIn = true;
-                day.viewerCheckedInAt = row.getCheckedInAt();
-                day.viewerVerificationStatus = row.getVerificationStatus().name();
-                day.viewerVerificationNote = row.getVerificationNote();
-            } else {
-                day.partnerCheckInId = row.getId();
-                day.partnerCheckedIn = true;
-                day.partnerCheckedInAt = row.getCheckedInAt();
-                day.partnerVerificationStatus = row.getVerificationStatus().name();
-                day.partnerVerificationNote = row.getVerificationNote();
-            }
-        }
-
-        List<SharedCheckInHistoryItemResponse> history = new ArrayList<>(byDate.size());
-        for (Map.Entry<LocalDate, DayAccumulator> entry : byDate.entrySet()) {
-            DayAccumulator day = entry.getValue();
-            history.add(new SharedCheckInHistoryItemResponse(
-                    entry.getKey(),
-                    day.viewerCheckInId,
-                    day.viewerCheckedIn,
-                    day.viewerCheckedInAt,
-                    day.viewerVerificationStatus,
-                    day.viewerVerificationNote,
-                    day.partnerCheckInId,
-                    day.partnerCheckedIn,
-                    day.partnerCheckedInAt,
-                    day.partnerVerificationStatus,
-                    day.partnerVerificationNote
-            ));
-        }
-        return history;
-    }
-
-    private CheckInVerificationStatus parseVerificationAction(String rawAction) {
-        if (rawAction == null || rawAction.isBlank()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Choose CONFIRM or QUESTION.");
-        }
-        return switch (rawAction.trim().toUpperCase(Locale.ROOT)) {
-            case "CONFIRM", "CONFIRMED" -> CheckInVerificationStatus.CONFIRMED;
-            case "QUESTION", "QUESTIONED" -> CheckInVerificationStatus.QUESTIONED;
-            default -> throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Choose CONFIRM or QUESTION.");
-        };
-    }
-
-    private User findUser(String email) {
-        return userRepository.findByEmail(email)
-                .orElseThrow(() ->
-                        new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found."));
-    }
-
-    private boolean requireMembership(AccountabilityPartnership partnership, User user) {
-        boolean isRequester = partnership.getRequester().getId().equals(user.getId());
-        boolean isRecipient = partnership.getRecipient().getId().equals(user.getId());
-        if (!isRequester && !isRecipient) {
-            throw new ResponseStatusException(
-                    HttpStatus.FORBIDDEN,
-                    "You are not part of this partnership."
-            );
-        }
-        return isRequester;
-    }
-
-    private int safeInt(Integer value) {
-        return value == null ? 0 : value;
-    }
-
-    private static final class DayAccumulator {
-        Long viewerCheckInId;
-        boolean viewerCheckedIn;
-        LocalDateTime viewerCheckedInAt;
-        String viewerVerificationStatus;
-        String viewerVerificationNote;
-        Long partnerCheckInId;
-        boolean partnerCheckedIn;
-        LocalDateTime partnerCheckedInAt;
-        String partnerVerificationStatus;
-        String partnerVerificationNote;
-    }
+return new SharedCheckInResponse(
+        currentStreak,
+        progress.getLongestStreak(),
+        progress.getLastCheckInDate(),
+        isToday && progress.isRequesterCheckedIn(),
+        isToday && progress.isRecipientCheckedIn()
+);
+}
 }
