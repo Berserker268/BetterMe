@@ -271,7 +271,7 @@ class FitnessIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(view().name("fitness"))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("csrf-token")))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("Workout timer")));
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Session timer")));
     }
 
     @Test

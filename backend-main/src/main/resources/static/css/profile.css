@@ -38,3 +38,42 @@
 @media(max-width:700px){.profile-analytics .an-grid{grid-template-columns:1fr}.profile-analytics .an-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.profile-insights-content{padding:.8rem}.profile-insights-details>summary{padding:1rem}.profile-analytics .an-controls{align-items:stretch;flex-direction:column}.profile-analytics .an-range{align-self:flex-start}.profile-analytics .an-chart{height:220px}.profile-analytics .an-preview iframe{height:380px}}
 @media(max-width:360px){.profile-analytics .an-cards{grid-template-columns:1fr}}
 .profile-api-credit{margin-top:2rem;padding-top:1rem;border-top:1px solid #29353b;text-align:center;color:#c4a1f2;font:400 .65rem/1.7 Inter,system-ui,sans-serif}.profile-api-credit a{color:inherit;text-decoration:underline;text-underline-offset:.15em}
+.profile-pet-top{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-bottom:.25rem}
+.profile-pet-top strong{font-size:1.05rem;color:#f5d8b9}
+.profile-pet-mood{padding:.2rem .55rem;border-radius:999px;font-size:.66rem;font-weight:700;background:#10241c;border:1px solid #3d7d5e;color:#93e5b9}
+.profile-pet-card .profile-consistency-head{margin-top:.85rem}
+.profile-health-fill{background:#66c592!important}
+
+/* Porco Rosso-inspired Adriatic Cove theme + readable typography */
+.profile-body{background:#12252e}
+.profile-main{
+  background:
+    radial-gradient(ellipse at 85% 12%,rgba(232,110,82,.18),transparent 42%),
+    linear-gradient(180deg,rgba(14,34,46,.32) 0%,rgba(13,30,42,.52) 55%,rgba(12,24,33,.66) 100%),
+    url('/images/ghibli-home-bg.jpg') center/cover fixed no-repeat;
+}
+.profile-header{border-bottom-color:rgba(239,181,137,.35)}
+.profile-card,.profile-stat,.profile-insights-details{
+  background:rgba(14,26,34,.88)!important;
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  border-color:rgba(239,181,137,.34);
+  font-variant-numeric:tabular-nums;
+}
+.profile-character{
+  background:radial-gradient(ellipse at top,rgba(219,88,72,.20),transparent 62%),rgba(14,26,34,.90)!important;
+  border-color:rgba(232,149,90,.48);
+}
+.profile-avatar{border-color:#e06d53}
+.profile-eyebrow{font-size:.78rem;letter-spacing:.1em;color:#f6b989}
+.profile-bio{font-size:1.02rem;line-height:1.65;color:#eef3f5;max-width:62ch}
+.profile-member-label{font-size:.92rem;color:#cddbe0}
+.profile-stat span{font-size:.92rem;color:#d6e2e6}
+.profile-help{font-size:.95rem;line-height:1.65;color:#d6e2e6}
+.profile-character-summary{font-size:.98rem;line-height:1.65;color:#eef3f5}
+.profile-character-facts>div{font-size:.94rem;color:#dce6ea}
+.profile-goal p{font-size:.9rem;color:#cddbe0}
+.profile-edit-form label{font-size:.95rem;color:#eef3f5}
+.profile-edit-form input,.profile-edit-form textarea{font-size:1rem;line-height:1.5;background:rgba(10,20,26,.90);border-color:rgba(196,218,226,.45);color:#f7f3ee}
+.profile-input-hint{font-size:.88rem;color:#cddbe0}
+.profile-feedback,.profile-error{font-size:.98rem;line-height:1.55}

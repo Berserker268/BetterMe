@@ -43,6 +43,7 @@ class SocialIntegrationTest {
     @Autowired SocialPhotoRepository photos;
     @Autowired SocialLikeRepository likes;
     @Autowired SocialCommentRepository comments;
+    @Autowired com.betterme.notification.repository.NotificationRepository notifications;
     @Autowired MockMvc mvc;
     @MockitoBean DailyQuoteService wisdom;
     User a, b, c;
@@ -50,7 +51,7 @@ class SocialIntegrationTest {
     @BeforeEach
     void setup() {
         comments.deleteAll(); likes.deleteAll(); photos.deleteAll(); posts.deleteAll();
-        friendships.deleteAll(); users.deleteAll();
+        friendships.deleteAll(); notifications.deleteAll(); users.deleteAll();
         a = makeUser("Alice", "alice@test.local");
         b = makeUser("Bob", "bob@test.local");
         c = makeUser("Charlie", "charlie@test.local");

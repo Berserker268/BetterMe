@@ -4,6 +4,7 @@ package com.betterme.rewards.model;
 import com.betterme.user.User;
 import jakarta.persistence.*;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
@@ -30,6 +31,18 @@ public class AccountabilityPartnership {
     private LocalDateTime createdAt;
 
     private LocalDateTime respondedAt;
+
+    private LocalDateTime endedAt;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "ended_by_id")
+    private User endedBy;
+
+    @Column(name = "last_requester_missed_alert_date")
+    private LocalDate lastRequesterMissedAlertDate;
+
+    @Column(name = "last_recipient_missed_alert_date")
+    private LocalDate lastRecipientMissedAlertDate;
 
     @PrePersist
     protected void onCreate() {
@@ -74,5 +87,37 @@ public class AccountabilityPartnership {
 
     public void setRespondedAt(LocalDateTime respondedAt) {
         this.respondedAt = respondedAt;
+    }
+
+    public LocalDateTime getEndedAt() {
+        return endedAt;
+    }
+
+    public void setEndedAt(LocalDateTime endedAt) {
+        this.endedAt = endedAt;
+    }
+
+    public User getEndedBy() {
+        return endedBy;
+    }
+
+    public void setEndedBy(User endedBy) {
+        this.endedBy = endedBy;
+    }
+
+    public LocalDate getLastRequesterMissedAlertDate() {
+        return lastRequesterMissedAlertDate;
+    }
+
+    public void setLastRequesterMissedAlertDate(LocalDate lastRequesterMissedAlertDate) {
+        this.lastRequesterMissedAlertDate = lastRequesterMissedAlertDate;
+    }
+
+    public LocalDate getLastRecipientMissedAlertDate() {
+        return lastRecipientMissedAlertDate;
+    }
+
+    public void setLastRecipientMissedAlertDate(LocalDate lastRecipientMissedAlertDate) {
+        this.lastRecipientMissedAlertDate = lastRecipientMissedAlertDate;
     }
 }
