@@ -73,6 +73,21 @@
             <p class="profile-help">A reflection or prayer check-in counts as an active day. Keep yesterday going, or start fresh today.</p>
           </section>
 
+          <section class="profile-card" aria-labelledby="profile-badges-title">
+            <div class="profile-section-head"><h2 id="profile-badges-title">Badges</h2><a href="/rewards#achievements-title">View on Progress</a></div>
+            <p class="profile-help">Earn XP, keep your streak, or complete every day of a group challenge.</p>
+            <div class="profile-badges">
+              <article class="profile-badge" th:each="badge : ${badges}" th:classappend="${!badge.earned} ? 'is-locked'">
+                <img th:if="${badge.icon != null and #strings.startsWith(badge.icon, '/images/challenge-badges/')}" th:src="${badge.icon}" alt="" class="profile-badge-art" loading="lazy">
+                <i th:unless="${badge.icon != null and #strings.startsWith(badge.icon, '/images/challenge-badges/')}" class="bi" th:classappend="${badge.icon}" aria-hidden="true"></i>
+                <div><h3 th:text="${badge.name}">Badge</h3><p th:text="${badge.description}">How to earn this badge.</p>
+                  <small th:if="${badge.earned}" th:text="|Earned · ${#temporals.format(badge.unlockedAt, 'dd MMM yyyy')}|"></small>
+                  <small th:unless="${badge.earned}" th:text="|Locked · ${badge.current} / ${badge.target} ${badge.unit}|"></small>
+                </div>
+              </article>
+            </div>
+          </section>
+
           <section class="profile-card" aria-labelledby="profile-goals-title">
             <div class="profile-section-head"><h2 id="profile-goals-title">Your goals</h2><a th:href="@{/goals}">View all <i class="bi bi-arrow-right" aria-hidden="true"></i></a></div>
             <div class="profile-empty" th:if="${#lists.isEmpty(profile.goals)}"><i class="bi bi-flag" aria-hidden="true"></i><h3>Every journey starts somewhere</h3><p>Set your first goal and give yourself something to grow toward.</p><a class="profile-outline" th:href="@{/goals}">Set a goal</a></div>
