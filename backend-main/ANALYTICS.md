@@ -29,13 +29,13 @@ totals and is never described as a failure. When last week had nothing, the perc
 | Prayers | `prayer_logs`: prayers marked per day (35 is a full week) | prayers |
 | Workouts | `fitness_workouts` (Fitness feature), minutes per day | min |
 | Focus time | not connected until configured (see below) | min |
-| Challenges | not connected until configured (see below) | completed |
+| Challenge check-ins | `challenge_check_ins`, scoped through the user's membership | check-ins |
 
 **Why snapshots for goals?** A goal only stores its current progress, not its history. The page saves today's average on every visit
 and a nightly job (23:30) saves it for everyone, so "this week vs last week" for goals builds up from the first day. Before then the
 card says there is no earlier week to compare yet.
 
-### Connecting Focus, Challenges or anything else
+### Connecting Focus or other sources
 
 A metric that isn't connected shows "Not connected yet" and nothing breaks. Two ways to connect it:
 
@@ -47,7 +47,7 @@ A metric that isn't connected shows "Not connected yet" and nothing breaks. Two 
    betterme.analytics.sources.focus.value-column=duration_seconds   # leave out to count rows per day
    betterme.analytics.sources.focus.divisor=60                 # e.g. 60 when the column stores seconds (the page shows minutes)
    ```
-   Challenges works the same way with `betterme.analytics.sources.challenges.*` (leave `value-column` out to count completed rows).
+   Challenges already uses `ChallengeMetricSource` to count daily check-ins. Its Java source takes precedence over `betterme.analytics.sources.challenges.*`.
    The same keys can override Fitness (`...sources.workouts.*`; it defaults to `fitness_workouts`). Table and column names may only
    contain letters, digits and underscores. If the table can't be read (for example it doesn't exist yet) the card shows "not connected"
    and the app retries every five minutes. Timestamps are cut to a date by the database, so they use the database's time zone.

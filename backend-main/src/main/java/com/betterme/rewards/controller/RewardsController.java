@@ -40,6 +40,10 @@ public class RewardsController {
     public ResponseEntity<UserProgressResponse> getMyProgress(Authentication authentication) {
         return ResponseEntity.ok(xpService.getUserProgress(authentication.getName()));
     }
+    @GetMapping("/badges/catalog")
+    public List<com.betterme.rewards.dto.BadgeView> badgeCatalog(Authentication auth) {
+        return badgeService.catalog(auth.getName());
+    }
     @PostMapping("/check-in")
 public ResponseEntity<String> dailyCheckIn(
         Authentication authentication) {

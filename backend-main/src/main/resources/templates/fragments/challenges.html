@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"><body>
+<main th:fragment="challenges" id="challenges-panel" class="challenges-panel" role="tabpanel" aria-labelledby="challenges-tab" hidden>
+  <header class="challenge-heading"><div><h2>Go further together</h2><p>One daily task. Your friends beside you. Every check-in counts.</p></div><button type="button" class="btn btn-primary" id="challenge-create-toggle" aria-expanded="false" aria-controls="challenge-create">Create challenge</button></header>
+  <p class="challenge-feedback" id="challenge-feedback" role="status" hidden></p>
+  <p class="challenge-error" id="challenge-error" role="alert" hidden></p>
+  <form id="challenge-create" class="challenge-create" hidden>
+    <h3>Set your shared challenge</h3>
+    <div class="challenge-form-grid">
+      <div class="field"><label for="challenge-title">Challenge name</label><input id="challenge-title" name="title" maxlength="100" placeholder="Read together for a week" required></div>
+      <div class="field"><label for="challenge-duration">Duration</label><select id="challenge-duration" name="durationDays"><option value="7">7 days</option><option value="30">30 days</option></select></div>
+      <div class="field"><label for="challenge-description">What should everyone do each day?</label><textarea id="challenge-description" name="description" maxlength="1000" rows="2" placeholder="Read 20 pages and share a quick update." required></textarea></div>
+      <div class="field"><label for="challenge-start">Start date</label><input id="challenge-start" name="startDate" type="date" required><small id="challenge-timezone"></small></div>
+    </div>
+    <fieldset class="challenge-badge-picker"><legend>Completion badge</legend>
+      <label><input type="radio" name="badgeStyle" value="SUMMIT" checked><img src="/images/challenge-badges/summit.png" alt="Mountain summit medal"> Summit</label>
+      <label><input type="radio" name="badgeStyle" value="FLAME"><img src="/images/challenge-badges/flame.png" alt="Flame medal"> Resolve</label>
+      <label><input type="radio" name="badgeStyle" value="COMPASS"><img src="/images/challenge-badges/compass.png" alt="Compass medal"> Purpose</label>
+      <label><input type="radio" name="badgeStyle" value="LAUREL"><img src="/images/challenge-badges/laurel.png" alt="Laurel medal"> Mastery</label>
+      <label><input type="radio" name="badgeStyle" value="DAWN"><img src="/images/challenge-badges/dawn.png" alt="Rising sun medal"> New dawn</label>
+    </fieldset>
+    <div class="field challenge-badge-name"><label for="challenge-badge-name">Name your badge</label><input id="challenge-badge-name" name="badgeName" maxlength="60" placeholder="e.g. Unbreakable Discipline" required><small>Pick the artwork above and give your group's achievement its own name.</small></div>
+    <p class="challenge-help">10 points per approved daily check-in. Another member must approve your submission; no self-approval. Complete every day to earn your badge.</p>
+    <fieldset class="challenge-friends"><legend>Invite friends</legend><div id="challenge-create-friends">Loading friends…</div></fieldset>
+    <div class="challenge-form-actions"><button class="btn btn-primary" type="submit">Create and invite</button><button class="btn" id="challenge-create-cancel" type="button">Cancel</button></div>
+  </form>
+  <div class="challenge-workspace">
+    <aside class="challenge-library" aria-label="Your challenges"><div class="challenge-library-head"><h3>Your challenges</h3><span id="challenge-list-count"></span></div><div id="challenge-list">Loading challenges…</div></aside>
+    <section id="challenge-detail" class="challenge-detail" aria-label="Selected challenge"><div class="challenge-empty"><i class="bi bi-people" aria-hidden="true"></i><h3>Your next shared win starts here</h3><p>Create a challenge or accept an invitation from a friend.</p></div></section>
+  </div>
+</main>
+</body></html>

@@ -12,7 +12,7 @@ public record MetricDef(String key, String label, String unit, boolean level, St
             new MetricDef("focus", "Focus time", "min", false, "Minutes of focused work. Not connected yet: it appears as soon as the Focus feature's data is linked (see ANALYTICS.md)."),
             new MetricDef("workouts", "Workouts", "min", false, "Active minutes you logged in Fitness."),
             new MetricDef("prayers", "Prayers", "prayers", false, "Prayers you marked in the Prayer tracker. 35 is a full week."),
-            new MetricDef("challenges", "Challenges", "completed", false, "Challenges you completed. Not connected yet: it appears as soon as the Challenges data is linked (see ANALYTICS.md)."));
+            new MetricDef("challenges", "Approved challenge check-ins", "check-ins", false, "Daily group challenge check-ins approved by another member. Each approved check-in earns 10 challenge points."));
 
     public static MetricDef of(String key) {
         for (MetricDef d : ALL) if (d.key().equals(key)) return d;

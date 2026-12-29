@@ -40,7 +40,7 @@ public final class NotificationType {
         return switch (normalize(type)) {
             case GOAL -> "Goal completions, milestones, and upcoming deadlines.";
             case STREAK -> "Warnings when a daily streak is about to break.";
-            case CHALLENGE -> "Challenge invites, daily check-ins, and completions.";
+            case CHALLENGE -> "Challenge invites, daily reminders, leaderboard changes, and earned badges.";
             case FRIEND -> "Friend requests, likes, and comments from your circle.";
             case BOOKING -> "Mentor booking confirmations and session reminders.";
             default -> "Important BetterMe account and platform alerts.";

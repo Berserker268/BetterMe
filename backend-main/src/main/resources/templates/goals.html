@@ -3,11 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" th:content="${_csrf.token}">
+  <meta name="csrf-header" th:content="${_csrf.headerName}">
   <title>My Goals - BetterMe</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" th:href="@{/css/goals-arena.css}">
+  <link rel="stylesheet" th:href="@{/css/challenges.css(v=3)}">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link rel="stylesheet" th:href="@{/css/shell.css}">
@@ -16,7 +19,7 @@
   .shell-top { position: absolute; top: 1rem; right: 1.6rem; z-index: 20; }
   </style>
 </head>
-<body>
+<body class="goals-body">
 
 <div class="app">
 <nav th:replace="~{fragments/shell :: sidebar('goals')}"></nav>
@@ -36,7 +39,11 @@
   </div>
 </section>
 
-<main class="layout">
+<div class="goals-tabs" role="tablist" aria-label="Goals and challenges">
+  <button type="button" id="goals-tab" role="tab" aria-selected="true" aria-controls="goals-panel">Goals</button>
+  <button type="button" id="challenges-tab" role="tab" aria-selected="false" aria-controls="challenges-panel" tabindex="-1">Challenges <span id="challenge-invite-count" hidden></span></button>
+</div>
+<main class="layout" id="goals-panel" role="tabpanel" aria-labelledby="goals-tab">
 
   <!-- Create goal -->
   <aside class="panel create-panel">
@@ -148,6 +155,7 @@
     </article>
   </section>
 </main>
+<section th:replace="~{fragments/challenges :: challenges}"></section>
 
 </div></div>
 
@@ -213,6 +221,7 @@
 </script>
 
 <script th:src="@{/js/shell.js}"></script>
+<script th:src="@{/js/challenges.js(v=3)}"></script>
 
 </body>
 </html>

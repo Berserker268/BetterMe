@@ -54,6 +54,10 @@ public class Badge {
         return name;
     }
 
+    public String getDisplayName() {
+        return "CHALLENGE".equals(requirementType) ? name.replaceFirst(" · [0-9a-f]{8}$", "") : name;
+    }
+
     public void setName(String name) {
         this.name = name;
     }

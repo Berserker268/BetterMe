@@ -10,11 +10,15 @@ import org.springframework.web.bind.annotation.*;
 @Controller
 public class ProfileController {
     private final ProfileService profiles;
-    public ProfileController(ProfileService profiles) { this.profiles = profiles; }
+    private final com.betterme.rewards.service.BadgeService badges;
+    public ProfileController(ProfileService profiles, com.betterme.rewards.service.BadgeService badges) {
+        this.profiles = profiles; this.badges = badges;
+    }
 
     @GetMapping("/profile")
     public String profile(Authentication auth, Model model) {
         model.addAttribute("profile", profiles.page(auth.getName()));
+        model.addAttribute("badges", badges.catalog(auth.getName()));
         return "profile";
     }
 

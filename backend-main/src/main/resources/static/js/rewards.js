@@ -101,7 +101,7 @@ async function loadBadges() {
     const container = document.getElementById("badgesContainer");
 
     try {
-        const badges = await fetchRewardData("/api/rewards/badges");
+        const badges = await fetchRewardData("/api/rewards/badges/catalog");
 
         container.replaceChildren();
 
@@ -114,13 +114,18 @@ async function loadBadges() {
         badges.forEach(badge => {
             const card = document.createElement("article");
             card.className = "reward-card";
+            card.classList.toggle('badge-locked', !badge.earned);
 
             const icon = document.createElement("div");
             icon.className = "reward-value reward-gold";
-            const badgeIcon = document.createElement('i');
-            badgeIcon.className = 'bi ' + (/^bi-[a-z0-9-]+$/.test(badge.icon || '') ? badge.icon : 'bi-award-fill');
-            badgeIcon.setAttribute('aria-hidden', 'true');
-            icon.appendChild(badgeIcon);
+            if (/^\/images\/challenge-badges\/[a-z]+\.png$/.test(badge.icon || '')) {
+                const image = document.createElement('img'); image.src = badge.icon; image.alt = ''; image.className = 'reward-badge-art'; image.loading = 'lazy'; icon.appendChild(image);
+            } else {
+                const badgeIcon = document.createElement('i');
+                badgeIcon.className = 'bi ' + (/^bi-[a-z0-9-]+$/.test(badge.icon || '') ? badge.icon : 'bi-award-fill');
+                badgeIcon.setAttribute('aria-hidden', 'true');
+                icon.appendChild(badgeIcon);
+            }
 
             const name = document.createElement("h3");
             name.textContent = badge.name;
@@ -131,9 +136,9 @@ async function loadBadges() {
 
             const date = document.createElement("small");
             date.className = "reward-muted";
-            date.textContent = badge.unlockedAt
-                ? `Unlocked: ${new Date(badge.unlockedAt).toLocaleDateString()}`
-                : "";
+            date.textContent = badge.earned
+                ? `Earned · ${new Date(badge.unlockedAt).toLocaleDateString()}`
+                : `Locked · ${badge.current} / ${badge.target} ${badge.unit}`;
 
             card.append(icon, name, description, date);
             container.appendChild(card);

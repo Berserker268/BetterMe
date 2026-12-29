@@ -199,7 +199,8 @@ class AnalyticsIntegrationTest {
         assertEquals(-10.0, focus.changePercent(), 0.0001);
         assertEquals("DOWN", focus.direction());
 
-        assertFalse(card(o, "challenges").connected());
+        assertTrue(card(o, "challenges").connected());
+        assertEquals(0, card(o, "challenges").current());
     }
 
     @Test
