@@ -3,3 +3,6 @@
 .idea/
 .vscode/
 target/
+ai-service/.env
+ai-service/.venv/
+__pycache__/
