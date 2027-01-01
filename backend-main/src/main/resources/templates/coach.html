@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="_csrf" th:content="${_csrf.token}">
+  <meta name="_csrf_header" th:content="${_csrf.headerName}">
+  <title>AI Coach - BetterMe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" th:href="@{/css/shell.css}">
+  <link rel="stylesheet" th:href="@{/css/workspace-themes.css(v=distinct-1)}">
+  <link rel="stylesheet" th:href="@{/css/coach.css(v=coach-1)}">
+</head>
+<body class="coach-body" th:classappend="' ' + ${activePersona.cssClass}">
+
+<div class="app">
+  <nav th:replace="~{fragments/shell :: sidebar('coach')}"></nav>
+
+  <div class="page">
+    <div class="shell-top">
+      <div th:replace="~{fragments/shell :: topbar}"></div>
+    </div>
+
+    <section class="coach-hero">
+      <div class="coach-hero-inner">
+        <p class="coach-eyebrow">AI Coach</p>
+        <h1>Pick your voice. Take one clear step.</h1>
+        <p class="coach-hero-sub">
+          Your coach sees your active BetterMe goals and gives one concrete action you can take today.
+        </p>
+      </div>
+      <div class="persona-tabs" role="tablist" aria-label="Coach personas">
+        <a th:each="p : ${personas}"
+           class="persona-tab"
+           th:classappend="${p == activePersona} ? 'is-active ' + ${p.cssClass} : ${p.cssClass}"
+           th:href="@{/coach(persona=${p.name()})}"
+           role="tab"
+           th:attr="aria-selected=${p == activePersona}">
+          <span class="persona-tab-icon"><i class="bi" th:classappend="${p.iconClass}" aria-hidden="true"></i></span>
+          <span class="persona-tab-copy">
+            <strong th:text="${p.displayName}">Trainer</strong>
+            <small th:text="${p.styleLabel}">Energetic &amp; Direct</small>
+          </span>
+        </a>
+      </div>
+    </section>
+
+    <main class="coach-layout">
+      <aside class="coach-rail" aria-label="Active coach and goal context">
+        <section class="coach-card">
+          <div class="coach-badge">
+            <i class="bi" th:classappend="${activePersona.iconClass}" aria-hidden="true"></i>
+            <span th:text="${activePersona.styleLabel}">Style</span>
+          </div>
+          <h2 th:text="${activePersona.displayName}">Trainer</h2>
+          <p class="coach-card-desc" th:text="${activePersona.description}">Coach description</p>
+          <p class="coach-disclaimer">
+            <i class="bi bi-shield-check" aria-hidden="true"></i>
+            Coaching only &mdash; not medical, legal, or financial advice.
+          </p>
+        </section>
+
+        <section class="coach-card">
+          <div class="coach-card-head">
+            <h3>Goals in context</h3>
+            <a th:href="@{/goals}">Manage</a>
+          </div>
+          <div th:if="${#lists.isEmpty(goals)}" class="coach-goals-empty">
+            <p>No goals added yet. Add a goal so your coach can tailor advice to your priorities.</p>
+          </div>
+          <ul th:unless="${#lists.isEmpty(goals)}" class="coach-goal-list">
+            <li th:each="g : ${goals}" class="coach-goal-item">
+              <div class="coach-goal-row">
+                <strong th:text="${g.title}">Goal title</strong>
+                <span th:text="|${g.progress}%|">0%</span>
+              </div>
+              <div class="coach-goal-bar">
+                <div class="coach-goal-fill" th:style="'width:' + ${g.progress} + '%'"></div>
+              </div>
+            </li>
+          </ul>
+        </section>
+      </aside>
+
+      <section class="coach-chat-shell"
+               id="coachChatShell"
+               th:attr="data-persona=${activePersona.name()},data-coach-name=${activePersona.displayName},data-chat-url=@{/coach/chat}">
+        <header class="coach-chat-head">
+          <div>
+            <h2 th:text="|Session with ${activePersona.displayName}|">Session with Trainer</h2>
+            <p>Each persona keeps its own conversation history.</p>
+          </div>
+          <form th:action="@{/coach/clear}" method="post"
+                onsubmit="return confirm('Clear your chat history with this coach?');">
+            <input type="hidden" name="persona" th:value="${activePersona.name()}">
+            <button type="submit" class="coach-clear-btn">
+              <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> New Chat
+            </button>
+          </form>
+        </header>
+
+        <p class="coach-banner coach-banner-ok" th:if="${statusMessage}" th:text="${statusMessage}" role="status"></p>
+        <p class="coach-banner coach-banner-err" id="coachError" role="alert" hidden></p>
+
+        <div class="coach-messages" id="coachMessages" aria-live="polite">
+          <div class="coach-empty" id="coachEmpty" th:if="${#lists.isEmpty(messages)}">
+            <div class="coach-empty-icon">
+              <i class="bi" th:classappend="${activePersona.iconClass}" aria-hidden="true"></i>
+            </div>
+            <h3 th:text="|Ask ${activePersona.displayName} anything|">Ask Trainer anything</h3>
+            <p>Try a quick starter or type what is on your mind today:</p>
+            <div class="coach-starters">
+              <button type="button"
+                      class="coach-starter-chip"
+                      th:each="prompt : ${activePersona.starterPrompts}"
+                      th:text="${prompt}"
+                      th:attr="data-prompt=${prompt}">Starter</button>
+            </div>
+          </div>
+
+          <article th:each="msg : ${messages}"
+                   class="coach-bubble"
+                   th:classappend="${msg.role == 'user'} ? 'is-user' : 'is-assistant'">
+            <div class="coach-bubble-meta">
+              <span th:text="${msg.role == 'user'} ? 'You' : ${activePersona.displayName}">You</span>
+              <time th:text="${msg.timestamp}"></time>
+            </div>
+            <p class="coach-bubble-text" th:text="${msg.content}"></p>
+          </article>
+        </div>
+
+        <form class="coach-composer" id="coachForm" novalidate>
+          <label for="coachInput" class="coach-sr">Message your coach</label>
+          <textarea id="coachInput"
+                    name="message"
+                    rows="2"
+                    maxlength="1000"
+                    placeholder="What are you working on today? (Enter to send, Shift+Enter for new line)"
+                    required></textarea>
+          <div class="coach-composer-bar">
+            <span class="coach-char-count" id="coachCharCount">0 / 1000</span>
+            <button type="submit" class="coach-send-btn" id="coachSendBtn">
+              <span>Send</span>
+              <i class="bi bi-send-fill" aria-hidden="true"></i>
+            </button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script th:src="@{/js/shell.js}"></script>
+<script th:src="@{/js/coach.js(v=coach-1)}"></script>
+</body>
+</html>
